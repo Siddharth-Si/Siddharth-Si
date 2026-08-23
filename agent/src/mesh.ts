@@ -1,27 +1,30 @@
 /**
- * The polygonal mesh that makes the head look like a hologram rather than a line drawing.
+ * The wireframe mesh over the head.
  *
- * Generated rather than hand-drawn: a few hundred hand-placed points would be tedious,
- * unmaintainable, and impossible to retune. Generated means the density, the head shape and
- * the connection distance are all parameters.
+ * **This was random scatter and it looked like a cracked windscreen.** Points dropped
+ * anywhere inside the head, then an edge between any pair closer than some threshold. With
+ * ~5 edges per point at arbitrary angles the result reads as a chaotic web — the eye finds
+ * no surface in it, just noise.
  *
- * **Seeded.** The head must look identical on every launch — a mesh that reshuffles each
- * time the app opens reads as a glitch, not a design. So this uses its own tiny PRNG rather
- * than `Math.random()`, which also makes it testable.
+ * A wireframe reads as a *curved surface* only when its edges follow the curvature. So the
+ * mesh is now structured: concentric rings around a pole, with radial spokes between them —
+ * a sphere seen front-on, which is exactly what a holographic head is. Same technique as a
+ * globe's graticule, and it works for the same reason.
  *
- * Lives in the core because it is pure geometry with no React Native in sight, which means
- * it can be verified here rather than squinted at on a phone.
+ * Still seeded, because the small irregularity that keeps it from looking machine-made has
+ * to be identical on every launch — a mesh that reshuffles when you reopen the app reads as
+ * a rendering glitch.
  */
 
-/** A point on the head, in the SVG's own coordinate space. */
+/** A vertex, in the SVG's own coordinate space. */
 export interface MeshPoint {
   x: number;
   y: number;
-  /** 0..1. Drives dot size and brightness, so the mesh has depth instead of being flat. */
+  /** 0..1. Brighter near the pole, fading at the rim, so the dome reads as curved. */
   weight: number;
 }
 
-/** A line between two points, by index into the points array. */
+/** A line between two vertices, by index into `points`. */
 export interface MeshEdge {
   a: number;
   b: number;
@@ -33,25 +36,31 @@ export interface Mesh {
 }
 
 export interface MeshOptions {
-  /** Centre of the head ellipse. */
+  /** Centre of the sphere, in SVG coordinates. */
   cx: number;
   cy: number;
-  /** Horizontal and vertical radii. */
+  /** Projected radii. */
   rx: number;
   ry: number;
-  /** Roughly how many points to scatter. Actual count is lower — some fall outside. */
-  count?: number;
-  /** Points closer than this get an edge. Tune against `count` or you get a hairball. */
-  linkDistance?: number;
+  /** Latitude lines — horizontal bands down the skull. */
+  rings?: number;
+  /** Longitude lines — vertical bands across it. */
+  segments?: number;
+  /**
+   * How far each vertex may wander from its exact lattice position. A perfect grid looks
+   * like graph paper; a little jitter looks hand-made without losing the structure.
+   */
+  jitter?: number;
   seed?: number;
+  /**
+   * Latitude range covered, in units of π/2. `[-0.95, 0.35]` runs from just below the crown
+   * down to about the brow, which is where a wireframe belongs — carried across the eyes,
+   * nose and mouth it stops reading as a head and starts reading as a net thrown over one.
+   */
+  latitude?: readonly [number, number];
 }
 
-/**
- * Mulberry32 — small, fast, and good enough for scattering dots.
- *
- * Hand-rolled rather than pulled from a package: it's eight lines, and a dependency for
- * this would be silly.
- */
+/** Mulberry32. Eight lines, and a dependency for this would be absurd. */
 function makeRandom(seed: number): () => number {
   let a = seed >>> 0;
   return () => {
@@ -69,43 +78,56 @@ export function generateMesh(options: MeshOptions): Mesh {
     cy,
     rx,
     ry,
-    count = 90,
-    linkDistance = 26,
+    rings = 6,
+    segments = 11,
+    jitter = 0.1,
     seed = 20260823,
+    latitude = [-0.95, 0.35],
   } = options;
 
   const random = makeRandom(seed);
   const points: MeshPoint[] = [];
+  const edges: MeshEdge[] = [];
 
-  for (let i = 0; i < count; i++) {
-    // Rejection sampling inside the ellipse. Uniform sampling in polar coordinates
-    // clusters everything at the centre, which looks like a bullseye rather than a mesh.
-    const u = random() * 2 - 1;
-    const v = random() * 2 - 1;
-    if (u * u + v * v > 1) continue;
+  const [latFrom, latTo] = latitude;
+  const HALF_PI = Math.PI / 2;
 
-    const x = cx + u * rx;
-    const y = cy + v * ry;
+  // Orthographic projection of a sphere: a latitude/longitude grid, exactly what a
+  // wireframe head is. Concentric rings around a pole were tried first and produced a
+  // bullseye clump in the middle of the forehead — unavoidable, because that is where
+  // every ring converges. A lat/long grid has no such centre.
+  for (let i = 0; i < rings; i++) {
+    const latT = rings === 1 ? 0.5 : i / (rings - 1);
+    const phi = (latFrom + (latTo - latFrom) * latT) * HALF_PI;
 
-    // Brighter towards the middle of the face, fading at the edges — reads as curvature,
-    // and stops the silhouette edge from looking like a hard cut-out.
-    const distance = Math.sqrt(u * u + v * v);
-    const weight = clamp01(1 - distance * 0.85);
+    for (let j = 0; j < segments; j++) {
+      const lonT = segments === 1 ? 0.5 : j / (segments - 1);
+      const theta = (-1 + 2 * lonT) * HALF_PI;
 
-    points.push({ x: round(x), y: round(y), weight: round(weight) });
+      const wobble = (random() - 0.5) * 2 * jitter;
+      const wobble2 = (random() - 0.5) * 2 * jitter;
+
+      const phiJ = phi + (wobble * (Math.PI / rings)) / 3;
+      const thetaJ = theta + (wobble2 * (Math.PI / segments)) / 3;
+
+      points.push({
+        x: round(cx + Math.sin(thetaJ) * Math.cos(phiJ) * rx),
+        y: round(cy + Math.sin(phiJ) * ry),
+        // Brightest where the surface faces the viewer, falling off towards the rim.
+        // This is what makes a flat grid read as a curved surface.
+        weight: round(clamp01(Math.cos(thetaJ) * Math.cos(phiJ))),
+      });
+    }
   }
 
-  const edges: MeshEdge[] = [];
-  const maxSquared = linkDistance * linkDistance;
+  const at = (row: number, col: number) => row * segments + col;
 
-  for (let i = 0; i < points.length; i++) {
-    for (let j = i + 1; j < points.length; j++) {
-      const a = points[i];
-      const b = points[j];
-      if (!a || !b) continue;
-      const dx = a.x - b.x;
-      const dy = a.y - b.y;
-      if (dx * dx + dy * dy <= maxSquared) edges.push({ a: i, b: j });
+  for (let i = 0; i < rings; i++) {
+    for (let j = 0; j < segments; j++) {
+      // Latitude lines run across.
+      if (j < segments - 1) edges.push({ a: at(i, j), b: at(i, j + 1) });
+      // Longitude lines run down.
+      if (i < rings - 1) edges.push({ a: at(i, j), b: at(i + 1, j) });
     }
   }
 
@@ -115,9 +137,8 @@ export function generateMesh(options: MeshOptions): Mesh {
 /**
  * Split points into bands for the shimmer.
  *
- * The mesh twinkles by fading whole bands in and out on offset phases. Doing it per point
- * would mean hundreds of animated values and a repaint storm; three groups gives the same
- * impression for three animations.
+ * Whole-band opacity rather than per-vertex: three animations instead of fifty, and the
+ * impression is identical.
  */
 export function bandPoints(points: MeshPoint[], bands = 3): MeshPoint[][] {
   const out: MeshPoint[][] = Array.from({ length: bands }, () => []);
@@ -131,7 +152,7 @@ function clamp01(value: number): number {
   return Math.min(1, Math.max(0, value));
 }
 
-/** Two decimals is plenty for SVG coordinates and keeps the serialised path short. */
+/** Two decimals is plenty for SVG and keeps the serialised output short. */
 function round(value: number): number {
   return Math.round(value * 100) / 100;
 }
