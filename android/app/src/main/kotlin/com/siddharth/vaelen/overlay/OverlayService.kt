@@ -110,11 +110,10 @@ class OverlayService : Service() {
         if (root != null) return
 
         val container = FrameLayout(this)
-        val face = FaceView(this).apply {
-            // Semi-transparent so the app underneath stays readable — the HUD is meant to
-            // sit over your phone, not replace it.
-            alpha = 0.92f
-        }
+        // Transparency is baked into the face itself — the bitmap draws at alpha 240 over a
+        // soft scrim, both tuned against a render composited over real app screens. Fading
+        // the View as well would stack a second, unverified reduction on top of that.
+        val face = FaceView(this)
         container.addView(
             face,
             FrameLayout.LayoutParams(

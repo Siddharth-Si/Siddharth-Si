@@ -4,23 +4,39 @@ import android.animation.Animator
 import android.animation.AnimatorListenerAdapter
 import android.animation.ValueAnimator
 import android.content.Context
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
+import android.graphics.RadialGradient
+import android.graphics.Rect
+import android.graphics.RectF
+import android.graphics.Shader
 import android.view.View
+import android.view.animation.LinearInterpolator
+import com.siddharth.vaelen.R
 
 /**
- * The holographic head, drawn as a particle cloud.
+ * The holographic head.
  *
- * Performance is the whole design here. The cloud is ~1200 points and ~2300 edges, and
- * calling `drawLine` that many times per frame would not hold 60fps on a phone — especially
- * not while the app underneath is also drawing. So the geometry is flattened once into
- * `FloatArray`s bucketed by brightness, and each frame is a handful of batched `drawLines`
- * and `drawPoints` calls instead of thousands of individual ones.
+ * This is the reference image itself, not a drawing of it. Two attempts at drawing one were
+ * rejected on sight, and the reason is not really fixable: the reference is a rendered scan
+ * with thousands of finely varied particles, and code that reproduces it convincingly is a
+ * much harder problem than it looks. The image is already correct, so the work that remains
+ * is making it usable as an overlay and making it react.
  *
- * A plain `View` rather than Compose, because this is hosted inside a WindowManager overlay
- * and putting Compose there means wiring lifecycle, saved-state and view-model owners by
- * hand — fiddly plumbing in exactly the place that cannot be tested from here.
+ * Making it usable meant keying out the black. Dropped in as shot it would paint an opaque
+ * rectangle over whatever app you were using, which is the one thing a heads-up display must
+ * never do; `scripts/key-face.ts` turns brightness into opacity so only the light survives.
+ *
+ * Making it react is the glow. The photograph's mouth cannot open, so the lips are lit
+ * rather than moved — brightening on the voice, which is what was asked for and which reads
+ * better anyway than a photo warped into a gape.
+ *
+ * Everything here was tuned against `scripts/preview-hud.ts`, which composites the same
+ * layers over mock light and dark app screens. That is how the scrim was found to be
+ * necessary at all: over a white app the face had almost vanished.
  */
 class FaceView(context: Context) : View(context) {
 
@@ -40,34 +56,48 @@ class FaceView(context: Context) : View(context) {
             if (state == State.SPEAKING || state == State.LISTENING) invalidate()
         }
 
+    /** 1 is wide open, 0 is fully closed. Driven by the blink animation. */
     var eyelid: Float = 1f
         set(value) {
             field = value.coerceIn(0f, 1f)
             invalidate()
         }
 
-    /** Shared: generation is a one-off O(n²) pass, and the cloud is identical every time. */
-    private val cloud = sharedCloud()
+    private val face: Bitmap? = runCatching {
+        BitmapFactory.decodeResource(resources, R.drawable.face_hologram)
+    }.getOrNull()
 
-    /** Three brightness bands. More would be imperceptible; fewer looks flat. */
-    private val bandLines = arrayOfNulls<FloatArray>(BANDS)
-    private val bandPoints = arrayOfNulls<FloatArray>(BANDS)
+    private var fit = FaceGeometry.Fit(0f, 0f, 0f)
+    private val source = Rect()
+    private val destination = RectF()
 
-    /** The parts that light up while speaking, kept separate so they can be drawn twice. */
-    private var litLines: FloatArray? = null
-    private var litPoints: FloatArray? = null
+    private val bitmapPaint = Paint(Paint.FILTER_BITMAP_FLAG or Paint.ANTI_ALIAS_FLAG)
+    private val scrimPaint = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val glowPaint = Paint(Paint.ANTI_ALIAS_FLAG)
 
-    private val linePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        style = Paint.Style.STROKE
-        strokeCap = Paint.Cap.ROUND
+    /**
+     * Shaders are built once per size rather than per frame. A RadialGradient allocates, and
+     * allocating three of them sixty times a second while the model is streaming is exactly
+     * the kind of thing that turns a smooth face into a stuttering one.
+     */
+    private var scrimShader: RadialGradient? = null
+    private var leftEyeShader: RadialGradient? = null
+    private var rightEyeShader: RadialGradient? = null
+    private var mouthShader: RadialGradient? = null
+
+    /** Slow scale, so the head is never perfectly still. Stillness reads as a screenshot. */
+    private var breath = 1f
+
+    private val breathing = ValueAnimator.ofFloat(0f, 1f).apply {
+        setDuration(4200L)
+        repeatCount = ValueAnimator.INFINITE
+        repeatMode = ValueAnimator.REVERSE
+        interpolator = LinearInterpolator()
+        addUpdateListener {
+            breath = 1f + (it.animatedValue as Float) * 0.018f
+            invalidate()
+        }
     }
-    private val dotPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        style = Paint.Style.STROKE
-        strokeCap = Paint.Cap.ROUND
-    }
-    private val fill = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL }
-
-    private var scale = 1f
 
     /**
      * Blinking, on a randomised 3-7 second interval, suppressed while speaking.
@@ -86,10 +116,12 @@ class FaceView(context: Context) : View(context) {
     override fun onAttachedToWindow() {
         super.onAttachedToWindow()
         postDelayed(blink, 2000L)
+        breathing.start()
     }
 
     override fun onDetachedFromWindow() {
         removeCallbacks(blink)
+        breathing.cancel()
         super.onDetachedFromWindow()
     }
 
@@ -99,169 +131,147 @@ class FaceView(context: Context) : View(context) {
         closing.addUpdateListener { eyelid = it.animatedValue as Float }
         opening.addUpdateListener { eyelid = it.animatedValue as Float }
         closing.addListener(object : AnimatorListenerAdapter() {
-            override fun onAnimationEnd(animation: Animator) = opening.start()
+            override fun onAnimationEnd(animation: Animator) {
+                opening.start()
+            }
         })
         closing.start()
     }
 
     override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
         super.onSizeChanged(w, h, oldw, oldh)
-        scale = minOf(w / HeadCloud.VIEW_WIDTH, h / HeadCloud.VIEW_HEIGHT)
-        flatten()
+        fit = FaceGeometry.fit(w.toFloat(), h.toFloat())
+        buildShaders()
     }
 
-    /**
-     * Flatten the cloud into batched arrays, once.
-     *
-     * `drawLines` takes points in fours (x1,y1,x2,y2) and `drawPoints` in twos, so each
-     * band becomes one contiguous array and one draw call.
-     */
-    private fun flatten() {
-        val lineBands = Array(BANDS) { ArrayList<Float>() }
-        val pointBands = Array(BANDS) { ArrayList<Float>() }
-        val lit = ArrayList<Float>()
-        val litDots = ArrayList<Float>()
+    private fun buildShaders() {
+        if (fit.size <= 0f) return
 
-        for (edge in cloud.edges) {
-            val a = cloud.points.getOrNull(edge.a) ?: continue
-            val b = cloud.points.getOrNull(edge.b) ?: continue
-            val target = if (isLit(a.region) || isLit(b.region)) lit else lineBands[band(edge.weight)]
-            target.add(a.x * scale)
-            target.add(a.y * scale)
-            target.add(b.x * scale)
-            target.add(b.y * scale)
-        }
+        scrimShader = RadialGradient(
+            fit.left + fit.size / 2f,
+            FaceGeometry.y(fit, FaceGeometry.SCRIM_Y),
+            FaceGeometry.scale(fit, FaceGeometry.SCRIM_RADIUS),
+            intArrayOf(
+                Color.argb(158, 4, 9, 16),
+                Color.argb(117, 4, 9, 16),
+                Color.argb(41, 4, 9, 16),
+                Color.argb(0, 4, 9, 16),
+            ),
+            floatArrayOf(0f, 0.42f, 0.66f, 1f),
+            Shader.TileMode.CLAMP,
+        )
 
-        for (point in cloud.points) {
-            val target = if (isLit(point.region)) litDots else pointBands[band(point.weight)]
-            target.add(point.x * scale)
-            target.add(point.y * scale)
-        }
+        leftEyeShader = eyeShader(FaceGeometry.LEFT_EYE_X, FaceGeometry.LEFT_EYE_Y)
+        rightEyeShader = eyeShader(FaceGeometry.RIGHT_EYE_X, FaceGeometry.RIGHT_EYE_Y)
 
-        for (i in 0 until BANDS) {
-            bandLines[i] = lineBands[i].toFloatArray()
-            bandPoints[i] = pointBands[i].toFloatArray()
-        }
-        litLines = lit.toFloatArray()
-        litPoints = litDots.toFloatArray()
+        // Built as a circle and squashed by the canvas at draw time, so the lip line can open
+        // with the voice without a new gradient being allocated every frame.
+        mouthShader = RadialGradient(
+            FaceGeometry.x(fit, FaceGeometry.MOUTH_X),
+            FaceGeometry.y(fit, FaceGeometry.MOUTH_Y),
+            FaceGeometry.scale(fit, FaceGeometry.MOUTH_RADIUS),
+            intArrayOf(
+                Color.argb(242, 214, 250, 255),
+                Color.argb(140, 38, 217, 255),
+                Color.argb(0, 38, 217, 255),
+            ),
+            floatArrayOf(0f, 0.38f, 1f),
+            Shader.TileMode.CLAMP,
+        )
     }
 
-    /** Lips and jaw — the parts that actually move when you talk. */
-    private fun isLit(region: HeadCloud.Region): Boolean =
-        region == HeadCloud.Region.LIP || region == HeadCloud.Region.JAW
-
-    private fun band(weight: Float): Int =
-        (weight * BANDS).toInt().coerceIn(0, BANDS - 1)
-
-    private fun accent(): Int =
-        if (state == State.LISTENING) Color.parseColor("#5BF2C0") else Color.parseColor("#26D9FF")
+    private fun eyeShader(fx: Float, fy: Float): RadialGradient = RadialGradient(
+        FaceGeometry.x(fit, fx),
+        FaceGeometry.y(fit, fy),
+        FaceGeometry.scale(fit, FaceGeometry.EYE_RADIUS),
+        intArrayOf(
+            Color.argb(217, 190, 245, 255),
+            Color.argb(115, 38, 217, 255),
+            Color.argb(0, 38, 217, 255),
+        ),
+        floatArrayOf(0f, 0.35f, 1f),
+        Shader.TileMode.CLAMP,
+    )
 
     override fun onDraw(canvas: Canvas) {
         super.onDraw(canvas)
-        if (scale <= 0f) return
+        val bitmap = face ?: return
+        if (fit.size <= 0f) return
 
-        val colour = accent()
-        val speaking = state == State.SPEAKING
+        val centreX = fit.left + fit.size / 2f
+        val centreY = fit.top + fit.size / 2f
 
-        linePaint.color = colour
-        dotPaint.color = colour
+        canvas.save()
+        canvas.scale(breath, breath, centreX, centreY)
 
-        for (i in 0 until BANDS) {
-            val brightness = (i + 1f) / BANDS
-
-            bandLines[i]?.takeIf { it.isNotEmpty() }?.let { lines ->
-                linePaint.strokeWidth = 0.17f * scale
-                linePaint.alpha = ((brightness * 0.62f + 0.14f) * 255).toInt().coerceIn(0, 255)
-                canvas.drawLines(lines, linePaint)
-            }
-
-            bandPoints[i]?.takeIf { it.isNotEmpty() }?.let { dots ->
-                // drawPoints renders each point at strokeWidth across, so size varies by band.
-                dotPaint.strokeWidth = (0.56f + brightness * 1.24f) * scale
-                dotPaint.alpha = ((0.34f + brightness * 0.66f) * 255).toInt().coerceIn(0, 255)
-                canvas.drawPoints(dots, dotPaint)
-            }
+        scrimShader?.let { shader ->
+            scrimPaint.shader = shader
+            canvas.drawCircle(
+                centreX,
+                FaceGeometry.y(fit, FaceGeometry.SCRIM_Y),
+                FaceGeometry.scale(fit, FaceGeometry.SCRIM_RADIUS),
+                scrimPaint,
+            )
         }
 
-        drawLitRegions(canvas, speaking)
-        drawEyes(canvas, colour)
+        source.set(0, 0, bitmap.width, bitmap.height)
+        destination.set(fit.left, fit.top, fit.left + fit.size, fit.top + fit.size)
+        bitmapPaint.alpha = 240
+        canvas.drawBitmap(bitmap, source, destination, bitmapPaint)
+
+        drawEyes(canvas)
+        drawMouth(canvas)
+
+        canvas.restore()
     }
 
-    /**
-     * The mouth and jaw, brightened while speaking.
-     *
-     * Drawn as a wide faint halo under a bright core rather than simply switching to white —
-     * switching colour blew the mouth out into a solid blob instead of making it glow.
-     */
-    private fun drawLitRegions(canvas: Canvas, speaking: Boolean) {
-        val litColour = if (speaking) Color.parseColor("#8CEEFF") else accent()
-        // Mouth movement rides on top of the speaking state, so a mid-word frame is brighter
-        // than a between-words one and the glow pulses with the voice.
-        val intensity = if (speaking) 0.55f + mouthOpen * 0.45f else 0f
+    private fun drawEyes(canvas: Canvas) {
+        val brightness = FaceGeometry.eyeGlow(state == State.THINKING)
+        // A blink squashes the bloom vertically rather than fading it, because a lid coming
+        // down is a change in shape and a dimming bulb is not.
+        val openness = eyelid.coerceAtLeast(0.02f)
 
-        litPoints?.takeIf { it.isNotEmpty() }?.let { dots ->
-            if (intensity > 0f) {
-                dotPaint.color = litColour
-                dotPaint.strokeWidth = 4.2f * scale
-                dotPaint.alpha = (0.13f * intensity * 255).toInt().coerceIn(0, 255)
-                canvas.drawPoints(dots, dotPaint)
-            }
-            dotPaint.color = litColour
-            dotPaint.strokeWidth = (1.1f + intensity * 0.7f) * scale
-            dotPaint.alpha = ((0.55f + intensity * 0.45f) * 255).toInt().coerceIn(0, 255)
-            canvas.drawPoints(dots, dotPaint)
-        }
-
-        litLines?.takeIf { it.isNotEmpty() }?.let { lines ->
-            linePaint.color = litColour
-            linePaint.strokeWidth = (0.17f + intensity * 0.2f) * scale
-            linePaint.alpha = ((0.45f + intensity * 0.5f) * 255).toInt().coerceIn(0, 255)
-            canvas.drawLines(lines, linePaint)
-        }
+        drawEye(canvas, leftEyeShader, FaceGeometry.LEFT_EYE_X, FaceGeometry.LEFT_EYE_Y, brightness, openness)
+        drawEye(canvas, rightEyeShader, FaceGeometry.RIGHT_EYE_X, FaceGeometry.RIGHT_EYE_Y, brightness, openness)
     }
 
-    /** A bright core with two haloes. Flat shapes read as sunglasses. */
-    private fun drawEyes(canvas: Canvas, colour: Int) {
-        val openness = if (state == State.THINKING) eyelid * 0.5f else eyelid
-
-        for (x in floatArrayOf(HeadCloud.EYE_LEFT_X, HeadCloud.EYE_RIGHT_X)) {
-            eyeLayer(canvas, x, colour, 9f, 5.5f, 0.18f, openness)
-            eyeLayer(canvas, x, colour, 5f, 3.2f, 0.5f, openness)
-            eyeLayer(canvas, x, Color.parseColor("#CFF4FF"), 2.6f, 1.9f, 0.98f, openness)
-        }
-    }
-
-    private fun eyeLayer(
+    private fun drawEye(
         canvas: Canvas,
-        x: Float,
-        colour: Int,
-        rx: Float,
-        ry: Float,
-        alpha: Float,
+        shader: RadialGradient?,
+        fx: Float,
+        fy: Float,
+        brightness: Float,
         openness: Float,
     ) {
-        fill.color = colour
-        fill.alpha = (alpha * 255).toInt().coerceIn(0, 255)
-        val cx = x * scale
-        val cy = HeadCloud.EYE_Y * scale
-        val halfW = rx * scale
-        // Blinking squashes vertically, which is what an eyelid does. A fading eye just
-        // looks like a bulb being dimmed.
-        val halfH = ry * scale * maxOf(0.04f, openness)
-        canvas.drawOval(cx - halfW, cy - halfH, cx + halfW, cy + halfH, fill)
-        fill.alpha = 255
+        val gradient = shader ?: return
+        val cx = FaceGeometry.x(fit, fx)
+        val cy = FaceGeometry.y(fit, fy)
+        val radius = FaceGeometry.scale(fit, FaceGeometry.EYE_RADIUS)
+
+        glowPaint.shader = gradient
+        glowPaint.alpha = (brightness * 255).toInt().coerceIn(0, 255)
+
+        canvas.save()
+        canvas.scale(1f, openness, cx, cy)
+        canvas.drawCircle(cx, cy, radius, glowPaint)
+        canvas.restore()
     }
 
-    private companion object {
-        const val BANDS = 3
+    private fun drawMouth(canvas: Canvas) {
+        val gradient = mouthShader ?: return
+        val intensity = FaceGeometry.mouthGlow(state == State.SPEAKING, mouthOpen)
+        if (intensity <= 0f) return
 
-        /**
-         * Built once for the process. `connect()` compares every point against every other,
-         * which is fine as a one-off but not something to repay each time the overlay is
-         * summoned — and the generator is seeded, so every instance would be identical anyway.
-         */
-        private val CLOUD: HeadCloud.Result by lazy { HeadCloud.generate() }
+        val cx = FaceGeometry.x(fit, FaceGeometry.MOUTH_X)
+        val cy = FaceGeometry.y(fit, FaceGeometry.MOUTH_Y)
+        val radius = FaceGeometry.scale(fit, FaceGeometry.MOUTH_RADIUS)
 
-        fun sharedCloud(): HeadCloud.Result = CLOUD
+        glowPaint.shader = gradient
+        glowPaint.alpha = (intensity * 255).toInt().coerceIn(0, 255)
+
+        canvas.save()
+        canvas.scale(1f, FaceGeometry.mouthSquash(mouthOpen), cx, cy)
+        canvas.drawCircle(cx, cy, radius, glowPaint)
+        canvas.restore()
     }
 }
