@@ -1,15 +1,15 @@
 /**
- * The main screen: a transcript, a hold-to-talk button, and a text box.
+ * The HUD. Face in the centre, telemetry rails either side, context panel below.
  *
- * The text box stays forever. It is how every future change gets debugged without talking
- * to a phone, and it is the graceful fallback whenever the recogniser misbehaves or you're
- * somewhere you can't speak out loud.
+ * The mic button and the text input are unchanged from the plain-chat version. The text
+ * input in particular stays forever: it's how every future change gets debugged without
+ * talking to a phone, and it's the fallback when the recogniser misbehaves or you're
+ * somewhere you can't speak.
  */
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
-  ActivityIndicator,
-  FlatList,
+  Animated,
   KeyboardAvoidingView,
   Platform,
   Pressable,
@@ -19,24 +19,64 @@ import {
   View,
 } from "react-native";
 
-import { theme } from "../theme";
+import { DEFAULT_CONFIG, type FaceState } from "@vaelen/agent";
+
+import { ContextPanel, type Slot } from "../hud/ContextPanel";
+import { Face } from "../hud/Face";
+import { LevelMeter, Rail, Readout } from "../hud/Rail";
+import { useFaceAnimation } from "../hud/useFaceAnimation";
 import type { AppSpeaker } from "../speaker";
-import { useConversation, type Message } from "../useConversation";
+import { theme } from "../theme";
+import { useConversation } from "../useConversation";
 import { useVoice } from "../useVoice";
 
+/** Free-tier daily allowance for the conversation model, for the rail readout. */
+const DAILY_REQUEST_BUDGET = 250;
+
 export function ChatScreen({ apiKey, speaker }: { apiKey: string; speaker: AppSpeaker }) {
-  const { messages, thinking, send, reset } = useConversation(apiKey, speaker);
+  const { messages, thinking, speaking, requests, send, reset } = useConversation(
+    apiKey,
+    speaker,
+  );
   const voice = useVoice();
   const [typed, setTyped] = useState("");
-  const listRef = useRef<FlatList<Message>>(null);
 
-  useEffect(() => {
-    if (messages.length > 0) listRef.current?.scrollToEnd({ animated: true });
-  }, [messages]);
+  const listening = voice.status === "listening";
+
+  // One state, derived in one place, so the face and the rails can never disagree about
+  // what Vaelen is doing. Order matters: listening wins over everything (you're actively
+  // holding the button), then thinking, then speaking.
+  const state: FaceState = listening
+    ? "listening"
+    : thinking
+      ? "thinking"
+      : speaking
+        ? "speaking"
+        : "idle";
+
+  // Kept out of React state deliberately — the mic level updates ten times a second and
+  // routing it through a re-render would repaint the whole screen mid-sentence.
+  const levelValue = useRef(new Animated.Value(0)).current;
+  useEffect(() => voice.onLevel((level) => levelValue.setValue(level)), [voice, levelValue]);
+
+  const animation = useFaceAnimation({
+    state,
+    onLevel: voice.onLevel,
+    onWord: speaker.onWord,
+    onSpeechEnd: speaker.onSpeechEnd,
+  });
+
+  const slot: Slot = useMemo(
+    () =>
+      messages.length > 0
+        ? { kind: "transcript", messages }
+        : { kind: "empty", hint: "Hold the button and talk, or type below." },
+    [messages],
+  );
 
   const holdStart = async () => {
-    // Barge-in. Pressing the mic while it's talking cuts it off — an assistant you can't
-    // interrupt feels broken within about two uses.
+    // Barge-in: pressing the mic while it's talking cuts it off. An assistant you can't
+    // interrupt stops feeling responsive within about two uses.
     await speaker.stop();
     await voice.start();
   };
@@ -50,12 +90,10 @@ export function ChatScreen({ apiKey, speaker }: { apiKey: string; speaker: AppSp
     const text = typed.trim();
     if (!text) return;
     setTyped("");
-    // Typed input doesn't speak back by default — you're looking at the screen, and
-    // having it read aloud in a quiet room is startling rather than helpful.
+    // Typed input doesn't speak back — you're looking at the screen, and a reply read
+    // aloud in a quiet room is startling rather than helpful.
     await send(text, { spoken: false });
   };
-
-  const listening = voice.status === "listening";
 
   return (
     <KeyboardAvoidingView
@@ -63,32 +101,34 @@ export function ChatScreen({ apiKey, speaker }: { apiKey: string; speaker: AppSp
       behavior={Platform.OS === "ios" ? "padding" : undefined}
     >
       <View style={styles.header}>
-        <Text style={styles.title}>Vaelen</Text>
+        <Text style={styles.title}>VAELEN</Text>
         <Pressable onPress={reset} hitSlop={12}>
-          <Text style={styles.reset}>Clear</Text>
+          <Text style={styles.clear}>clear</Text>
         </Pressable>
       </View>
 
-      <FlatList
-        ref={listRef}
-        data={messages}
-        keyExtractor={(m) => m.id}
-        contentContainerStyle={styles.list}
-        renderItem={({ item }) => <Bubble message={item} thinking={thinking} />}
-        ListEmptyComponent={
-          <Text style={styles.empty}>
-            Hold the button and talk, or type below.
-          </Text>
-        }
-      />
+      <View style={styles.stage}>
+        <Rail side="left">
+          <Readout label="STATE" value={STATE_LABEL[state]} tint={STATE_TINT[state]} />
+          <Readout label="MODEL" value={shortModel(DEFAULT_CONFIG.conversation.model)} />
+        </Rail>
 
-      {voice.error ? <Text style={styles.error}>{voice.error}</Text> : null}
+        <View style={styles.faceSlot}>
+          <Face state={state} animation={animation} />
+        </View>
 
-      {listening ? (
-        <Text style={styles.partial} numberOfLines={2}>
-          {voice.partial || "Listening…"}
-        </Text>
-      ) : null}
+        <Rail side="right">
+          <LevelMeter level={levelValue} />
+          <Readout label="REQS" value={`${requests}/${DAILY_REQUEST_BUDGET}`} />
+        </Rail>
+      </View>
+
+      {/* What it heard, live, while you're holding the button. */}
+      <Text style={styles.partial} numberOfLines={2}>
+        {listening ? voice.partial || "listening…" : voice.error ? voice.error : " "}
+      </Text>
+
+      <ContextPanel slot={slot} />
 
       <Pressable
         style={[styles.mic, listening && styles.micActive]}
@@ -97,7 +137,7 @@ export function ChatScreen({ apiKey, speaker }: { apiKey: string; speaker: AppSp
         disabled={thinking}
       >
         <Text style={[styles.micText, listening && styles.micTextActive]}>
-          {listening ? "Listening — release to send" : "Hold to talk"}
+          {listening ? "release to send" : "hold to talk"}
         </Text>
       </Pressable>
 
@@ -112,75 +152,76 @@ export function ChatScreen({ apiKey, speaker }: { apiKey: string; speaker: AppSp
           returnKeyType="send"
           editable={!thinking}
         />
-        {thinking ? <ActivityIndicator color={theme.accent} /> : null}
       </View>
     </KeyboardAvoidingView>
   );
 }
 
-function Bubble({ message, thinking }: { message: Message; thinking: boolean }) {
-  const mine = message.role === "you";
-  const empty = !message.text && !mine;
+const STATE_LABEL: Record<FaceState, string> = {
+  idle: "ready",
+  listening: "hearing",
+  thinking: "thinking",
+  speaking: "talking",
+};
 
-  return (
-    <View style={[styles.bubble, mine ? styles.bubbleMine : styles.bubbleTheirs]}>
-      {message.heardAsSpeech ? (
-        // Showing what it *heard* is the difference between "it gave a mad answer" and
-        // "it misheard 'Meera' as 'mirror'". Without this, ears and brain are
-        // indistinguishable when something goes wrong.
-        <Text style={styles.heard}>heard</Text>
-      ) : null}
-      <Text style={[styles.bubbleText, message.error && styles.bubbleError]}>
-        {empty && thinking ? "…" : message.text}
-      </Text>
-    </View>
-  );
+const STATE_TINT: Record<FaceState, string> = {
+  idle: theme.textDim,
+  listening: theme.listening,
+  thinking: theme.accent,
+  speaking: theme.accent,
+};
+
+/** "gemini-flash-lite-latest" is too long for a 74pt rail. */
+function shortModel(model: string): string {
+  return model.replace(/^gemini-/, "").replace(/-latest$/, "");
 }
 
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: theme.bg },
+
   header: {
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
     paddingHorizontal: 20,
-    paddingTop: 56,
-    paddingBottom: 12,
+    paddingTop: 54,
+    paddingBottom: 4,
   },
-  title: { color: theme.text, fontSize: 20, fontWeight: "700" },
-  reset: { color: theme.textDim, fontSize: 14 },
-  list: { paddingHorizontal: 16, paddingBottom: 12, gap: 10 },
-  empty: { color: theme.textDim, textAlign: "center", marginTop: 64, fontSize: 15 },
-  bubble: { borderRadius: 16, paddingHorizontal: 14, paddingVertical: 10, maxWidth: "88%" },
-  bubbleMine: { backgroundColor: theme.accentDim, alignSelf: "flex-end" },
-  bubbleTheirs: { backgroundColor: theme.surface, alignSelf: "flex-start" },
-  bubbleText: { color: theme.text, fontSize: 16, lineHeight: 23 },
-  bubbleError: { color: theme.danger },
-  heard: { color: theme.textDim, fontSize: 10, textTransform: "uppercase", marginBottom: 3 },
-  error: { color: theme.danger, fontSize: 13, paddingHorizontal: 20, paddingBottom: 8 },
-  partial: { color: theme.listening, fontSize: 14, paddingHorizontal: 20, paddingBottom: 8 },
+  title: { color: theme.text, fontSize: 15, fontWeight: "700", letterSpacing: 3 },
+  clear: { color: theme.textDim, fontSize: 13 },
+
+  stage: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    paddingVertical: 8,
+  },
+  faceSlot: { flex: 1, alignItems: "center" },
+
+  partial: {
+    color: theme.listening,
+    fontSize: 13,
+    textAlign: "center",
+    paddingHorizontal: 24,
+    height: 34,
+  },
+
   mic: {
     backgroundColor: theme.surfaceAlt,
     borderColor: theme.border,
     borderWidth: 1,
     marginHorizontal: 16,
+    marginTop: 14,
     borderRadius: 40,
-    paddingVertical: 20,
+    paddingVertical: 18,
     alignItems: "center",
   },
   micActive: { backgroundColor: theme.listening, borderColor: theme.listening },
-  micText: { color: theme.text, fontSize: 16, fontWeight: "600" },
+  micText: { color: theme.text, fontSize: 15, fontWeight: "600", letterSpacing: 0.5 },
   micTextActive: { color: theme.bg },
-  composer: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 10,
-    paddingHorizontal: 16,
-    paddingTop: 12,
-    paddingBottom: 28,
-  },
+
+  composer: { paddingHorizontal: 16, paddingTop: 10, paddingBottom: 26 },
   input: {
-    flex: 1,
     backgroundColor: theme.surface,
     borderColor: theme.border,
     borderWidth: 1,
@@ -188,6 +229,6 @@ const styles = StyleSheet.create({
     color: theme.text,
     fontSize: 15,
     paddingHorizontal: 14,
-    paddingVertical: 11,
+    paddingVertical: 10,
   },
 });

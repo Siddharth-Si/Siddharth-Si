@@ -13,6 +13,7 @@ export * from "./registry.js";
 export * from "./brain.js";
 export * from "./systemPrompt.js";
 export * from "./sentences.js";
+export * from "./voiceLevel.js";
 
 export { createProvider } from "./providers/factory.js";
 export type { ProviderKeys, CreateProviderOptions } from "./providers/factory.js";

@@ -8,7 +8,7 @@
  * something has gone wrong.
  */
 
-import { useCallback, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import {
   DEFAULT_CONFIG,
@@ -37,6 +37,10 @@ export interface Message {
 export interface UseConversation {
   messages: Message[];
   thinking: boolean;
+  /** True from the first spoken sentence until the speech queue drains. */
+  speaking: boolean;
+  /** Requests spent this session — feeds the free-tier readout on the HUD rail. */
+  requests: number;
   send(text: string, opts?: { spoken?: boolean; speak?: boolean }): Promise<void>;
   reset(): void;
 }
@@ -44,8 +48,15 @@ export interface UseConversation {
 export function useConversation(apiKey: string, speaker: AppSpeaker): UseConversation {
   const [messages, setMessages] = useState<Message[]>([]);
   const [thinking, setThinking] = useState(false);
+  const [speaking, setSpeaking] = useState(false);
+  const [requests, setRequests] = useState(0);
   const history = useRef<Turn[]>([]);
   const counter = useRef(0);
+
+  // The speaker knows when its queue drains; the face needs to know so it can stop
+  // moving its mouth. Subscribing here keeps that single source of truth rather than
+  // having the screen guess from `thinking`.
+  useEffect(() => speaker.onSpeechEnd(() => setSpeaking(false)), [speaker]);
 
   const provider = useMemo(
     () => createProvider(DEFAULT_CONFIG.conversation, { gemini: apiKey }),
@@ -82,6 +93,10 @@ export function useConversation(apiKey: string, speaker: AppSpeaker): UseConvers
       setThinking(true);
 
       const splitter = new SentenceSplitter();
+      // Counted here rather than inside the provider because a turn can cost several
+      // requests once tools land — each tool round-trip is another one against the
+      // free tier's daily allowance.
+      setRequests((n) => n + 1);
 
       const appendToReply = (chunk: string, isError = false) =>
         setMessages((prev) =>
@@ -120,6 +135,7 @@ export function useConversation(apiKey: string, speaker: AppSpeaker): UseConvers
             // cost — and latency is the whole experience of a voice assistant.
             if (shouldSpeak) {
               for (const sentence of splitter.push(event.text)) {
+                setSpeaking(true);
                 void speaker.speak(sentence);
               }
             }
@@ -156,8 +172,9 @@ export function useConversation(apiKey: string, speaker: AppSpeaker): UseConvers
   const reset = useCallback(() => {
     history.current = [];
     setMessages([]);
+    setSpeaking(false);
     void speaker.stop();
   }, [speaker]);
 
-  return { messages, thinking, send, reset };
+  return { messages, thinking, speaking, requests, send, reset };
 }

@@ -15,6 +15,8 @@ import {
   useSpeechRecognitionEvent,
 } from "expo-speech-recognition";
 
+import { LevelSmoother } from "@vaelen/agent";
+
 export type VoiceStatus = "idle" | "listening" | "denied" | "unavailable";
 
 export interface UseVoice {
@@ -26,6 +28,15 @@ export interface UseVoice {
   /** Stop and return the final transcript, or null if nothing was understood. */
   stop(): Promise<string | null>;
   cancel(): void;
+  /**
+   * Subscribe to the smoothed mic level, 0..1.
+   *
+   * A subscription rather than state on purpose: this updates ten times a second, and
+   * putting it through `useState` would re-render the whole screen at 10Hz while you're
+   * talking. The HUD feeds it straight into an `Animated.Value` instead, which never
+   * touches React's render cycle.
+   */
+  onLevel(listener: (level: number) => void): () => void;
 }
 
 export function useVoice(): UseVoice {
@@ -40,6 +51,24 @@ export function useVoice(): UseVoice {
     timer: ReturnType<typeof setTimeout>;
   } | null>(null);
   const latest = useRef("");
+
+  const smoother = useRef(new LevelSmoother());
+  const levelListeners = useRef(new Set<(level: number) => void>());
+
+  const emitLevel = useCallback((level: number) => {
+    for (const listener of levelListeners.current) listener(level);
+  }, []);
+
+  const onLevel = useCallback((listener: (level: number) => void) => {
+    levelListeners.current.add(listener);
+    return () => {
+      levelListeners.current.delete(listener);
+    };
+  }, []);
+
+  useSpeechRecognitionEvent("volumechange", (event) => {
+    emitLevel(smoother.current.push(event.value));
+  });
 
   const settle = useCallback((value: string | null) => {
     const waiter = pending.current;
@@ -69,12 +98,17 @@ export function useVoice(): UseVoice {
   useSpeechRecognitionEvent("end", () => {
     setStatus("idle");
     settle(latest.current.trim() || null);
+    // Drop the meter to zero when recognition ends, or the face is left frozen at
+    // whatever level the last sample happened to be.
+    smoother.current.reset();
+    emitLevel(0);
   });
 
   const start = useCallback(async () => {
     setError(null);
     setPartial("");
     latest.current = "";
+    smoother.current.reset();
 
     const permission = await ExpoSpeechRecognitionModule.requestPermissionsAsync();
     if (!permission.granted) {
@@ -98,6 +132,10 @@ export function useVoice(): UseVoice {
           // Google's own recommendation for short command-style utterances.
           EXTRA_LANGUAGE_MODEL: "web_search",
         },
+        // Off by default; this is what lets the face react to your actual voice rather
+        // than animate on a loop. 100ms is ten updates a second — enough to look alive,
+        // and the smoother fills the gaps between samples.
+        volumeChangeEventOptions: { enabled: true, intervalMillis: 100 },
       });
       setStatus("listening");
     } catch (err) {
@@ -128,9 +166,11 @@ export function useVoice(): UseVoice {
     settle(null);
     setStatus("idle");
     setPartial("");
-  }, [settle]);
+    smoother.current.reset();
+    emitLevel(0);
+  }, [emitLevel, settle]);
 
-  return { status, partial, error, start, stop, cancel };
+  return { status, partial, error, start, stop, cancel, onLevel };
 }
 
 function describeError(code: string): string {
