@@ -5,7 +5,7 @@ import android.content.Intent
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
-import android.provider.Settings
+import android.provider.Settings as AndroidSettings
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
@@ -350,7 +350,7 @@ class MainActivity : ComponentActivity() {
     private fun requestOverlayPermission() {
         startActivity(
             Intent(
-                Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
+                AndroidSettings.ACTION_MANAGE_OVERLAY_PERMISSION,
                 Uri.parse("package:$packageName"),
             ),
         )
