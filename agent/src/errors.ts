@@ -18,6 +18,13 @@ export type ProviderErrorKind =
   | "quota"
   /** Network unreachable, DNS failure, timeout. Retryable. */
   | "network"
+  /**
+   * The model itself is busy (503). Distinct from `network` because the connection is
+   * perfectly fine — telling someone "I can't reach the network" while their wifi works
+   * sends them off debugging the wrong thing. Common enough on the free tier's popular
+   * models to deserve its own message. Retryable, usually within seconds.
+   */
+  | "overloaded"
   /** We built a request the provider rejected. A bug in our code, not the user's problem. */
   | "badRequest"
   /** The model declined to answer. */
@@ -48,7 +55,12 @@ export class ProviderError extends Error {
 
   /** True when waiting and trying again could plausibly succeed. */
   get retryable(): boolean {
-    return this.kind === "rateLimit" || this.kind === "network" || this.kind === "quota";
+    return (
+      this.kind === "rateLimit" ||
+      this.kind === "network" ||
+      this.kind === "quota" ||
+      this.kind === "overloaded"
+    );
   }
 
   /**
@@ -67,6 +79,8 @@ export class ProviderError extends Error {
         return this.retryAfterSeconds
           ? `I'm being rate limited. Try again in ${formatDuration(this.retryAfterSeconds)}.`
           : "I'm being rate limited — give it a moment and try again.";
+      case "overloaded":
+        return "That model's busy right now. Give it a few seconds.";
       case "network":
         return "I can't reach the network right now.";
       case "refusal":
@@ -79,11 +93,19 @@ export class ProviderError extends Error {
   }
 }
 
+/**
+ * Spoken-aloud durations, so they have to be grammatical: "1 hours" is jarring out loud
+ * in a way it isn't on screen.
+ */
 function formatDuration(seconds: number): string {
-  if (seconds < 90) return `${Math.max(1, Math.round(seconds))} seconds`;
+  if (seconds < 90) return plural(Math.max(1, Math.round(seconds)), "second");
   const minutes = Math.round(seconds / 60);
-  if (minutes < 90) return `${minutes} minutes`;
-  return `${Math.round(minutes / 60)} hours`;
+  if (minutes < 60) return plural(minutes, "minute");
+  return plural(Math.round(minutes / 60), "hour");
+}
+
+function plural(count: number, unit: string): string {
+  return count === 1 ? `1 ${unit}` : `${count} ${unit}s`;
 }
 
 /**
@@ -97,6 +119,9 @@ export function kindFromStatus(status: number, quotaHint = false): ProviderError
   if (status === 401 || status === 403) return "auth";
   if (status === 429) return quotaHint ? "quota" : "rateLimit";
   if (status === 400 || status === 404 || status === 422) return "badRequest";
+  // 503 means the model is oversubscribed, not that the connection failed. Seen for real
+  // against gemini-flash-latest on the free tier.
+  if (status === 503) return "overloaded";
   if (status >= 500) return "network";
   return "unknown";
 }

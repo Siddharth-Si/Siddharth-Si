@@ -192,16 +192,24 @@ function demoProvider(): Provider {
 }
 
 function resolveConfig(base: Config): Config {
-  const requested = process.env["VAELEN_PROVIDER"];
-  if (requested !== "claude") return base;
-
   // Swapping providers is a config change, not a code change. This is that claim being
   // exercised rather than asserted: VAELEN_PROVIDER=claude npm run cli
-  return {
-    ...base,
-    conversation: { provider: "claude", model: "claude-opus-5", maxOutputTokens: 2048 },
-    heartbeat: { provider: "claude", model: "claude-haiku-4-5", maxOutputTokens: 1024 },
-  };
+  const config: Config =
+    process.env["VAELEN_PROVIDER"] === "claude"
+      ? {
+          ...base,
+          conversation: { provider: "claude", model: "claude-opus-5", maxOutputTokens: 2048 },
+          heartbeat: { provider: "claude", model: "claude-haiku-4-5", maxOutputTokens: 1024 },
+        }
+      : base;
+
+  // Free-tier models get oversubscribed and return 503 for minutes at a time —
+  // gemini-flash-latest did exactly that during testing while flash-lite answered fine.
+  // Being able to switch model without editing a file is the difference between working
+  // around that in one second and being blocked.
+  const model = process.env["VAELEN_MODEL"];
+  if (!model) return config;
+  return { ...config, conversation: { ...config.conversation, model } };
 }
 
 function truncate(text: string, max: number): string {
