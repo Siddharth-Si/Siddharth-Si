@@ -1,11 +1,14 @@
 package com.siddharth.vaelen
 
+import android.Manifest
 import android.content.Intent
 import android.net.Uri
+import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -53,10 +56,51 @@ private val WARN = Color(0xFFF2B37A)
  */
 class MainActivity : ComponentActivity() {
 
+    private val permissions =
+        registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
+            // Whatever was granted takes effect on the next resume, which is about to
+            // happen anyway — the screen re-reads the real state rather than this result.
+        }
+
+    /**
+     * Bumped on every resume so the screen re-reads permissions it does not own.
+     *
+     * "Display over other apps" is granted in Android's own Settings, not in a dialog, so
+     * the user leaves the app to turn it on and comes back. Without this the screen would
+     * still be showing the "please allow this" prompt it was composed with, and granting
+     * the permission would look like it had done nothing.
+     */
+    private var resumeTick by mutableStateOf(0)
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val capabilities = Capabilities(this)
         setContent { SettingsScreen(capabilities) }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        resumeTick++
+
+        // Picks up the grant made in Settings a moment ago: the switch is already on, the
+        // permission has just arrived, so start what the switch asked for.
+        val capabilities = Capabilities(this)
+        if (capabilities.masterEnabled && capabilities.overlayEnabled &&
+            OverlayService.canDrawOverlays(this)
+        ) {
+            OverlayService.start(this)
+        }
+    }
+
+    /** Android 13+ hides a foreground service's notification unless this is granted. */
+    private fun requestNotificationPermission() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            permissions.launch(arrayOf(Manifest.permission.POST_NOTIFICATIONS))
+        }
+    }
+
+    private fun requestMicrophonePermission() {
+        permissions.launch(arrayOf(Manifest.permission.RECORD_AUDIO))
     }
 
     @Composable
@@ -70,6 +114,9 @@ class MainActivity : ComponentActivity() {
         var sendScreen by remember { mutableStateOf(capabilities.sendScreenToModel) }
         var deviceActions by remember { mutableStateOf(capabilities.deviceActions) }
         var confirm by remember { mutableStateOf(capabilities.confirmBeforeActing) }
+
+        // Reading resumeTick here is what subscribes the screen to it.
+        val canDrawOverlay = remember(resumeTick) { OverlayService.canDrawOverlays(this@MainActivity) }
 
         Column(
             modifier = Modifier
@@ -105,7 +152,8 @@ class MainActivity : ComponentActivity() {
                 overlay = it
                 capabilities.overlayEnabled = it
                 if (it) {
-                    if (OverlayService.canDrawOverlays(this@MainActivity)) {
+                    requestNotificationPermission()
+                    if (canDrawOverlay) {
                         OverlayService.start(this@MainActivity)
                     } else {
                         requestOverlayPermission()
@@ -115,7 +163,7 @@ class MainActivity : ComponentActivity() {
                 }
             }
 
-            if (overlay && !OverlayService.canDrawOverlays(this@MainActivity)) {
+            if (overlay && !canDrawOverlay) {
                 PermissionPrompt("Android needs you to allow this by hand.") {
                     requestOverlayPermission()
                 }
@@ -126,6 +174,7 @@ class MainActivity : ComponentActivity() {
             Toggle("Listen", "Use the microphone.", mic) {
                 mic = it
                 capabilities.micEnabled = it
+                if (it) requestMicrophonePermission()
             }
             Toggle("Speak", "Read replies aloud.", speech) {
                 speech = it

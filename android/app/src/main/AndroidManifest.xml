@@ -18,6 +18,12 @@
     -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE" />
+    <!--
+      The overlay can run with the microphone switched off, and a "microphone" foreground
+      service whose RECORD_AUDIO permission has not been granted is rejected outright on
+      Android 14+. So the service declares both types and picks at runtime.
+    -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
     <application
@@ -41,7 +47,11 @@
         <service
             android:name=".overlay.OverlayService"
             android:exported="false"
-            android:foregroundServiceType="microphone" />
+            android:foregroundServiceType="microphone|specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="Keeps the assistant overlay available over other apps while the microphone is switched off." />
+        </service>
 
     </application>
 </manifest>

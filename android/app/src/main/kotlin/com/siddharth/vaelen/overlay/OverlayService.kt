@@ -7,12 +7,14 @@ import android.app.PendingIntent
 import android.app.Service
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
+import android.content.pm.ServiceInfo
 import android.graphics.PixelFormat
+import android.graphics.drawable.Icon
 import android.os.Build
 import android.os.IBinder
 import android.provider.Settings
 import android.view.Gravity
-import android.view.View
 import android.view.WindowManager
 import android.widget.FrameLayout
 import com.siddharth.vaelen.MainActivity
@@ -46,8 +48,37 @@ class OverlayService : Service() {
         super.onCreate()
         windowManager = getSystemService(Context.WINDOW_SERVICE) as WindowManager
         capabilities = Capabilities(this)
-        startForeground(NOTIFICATION_ID, buildNotification())
+        enterForeground()
     }
+
+    /**
+     * Android 14 requires a foreground service to declare what it is for, and rejects a
+     * `microphone` service outright when RECORD_AUDIO has not been granted — which is the
+     * normal case here, because listening is its own switch the user may never turn on.
+     *
+     * So the type is chosen at runtime from what is actually true right now. Declaring
+     * `microphone` unconditionally would crash the service the first time the overlay was
+     * switched on, which is the very first thing anyone would do.
+     */
+    private fun enterForeground() {
+        val notification = buildNotification()
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) {
+            startForeground(NOTIFICATION_ID, notification)
+            return
+        }
+
+        val type = if (canUseMicrophone()) {
+            ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE
+        } else {
+            ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE
+        }
+        startForeground(NOTIFICATION_ID, notification, type)
+    }
+
+    private fun canUseMicrophone(): Boolean =
+        capabilities.micEnabled &&
+            checkSelfPermission(android.Manifest.permission.RECORD_AUDIO) ==
+            PackageManager.PERMISSION_GRANTED
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         when (intent?.action) {
@@ -193,7 +224,13 @@ class OverlayService : Service() {
             .setContentText("Tap the bubble to summon it.")
             .setSmallIcon(R.drawable.ic_launcher)
             .setContentIntent(open)
-            .addAction(Notification.Action.Builder(null, "Stop", stop).build())
+            .addAction(
+                Notification.Action.Builder(
+                    Icon.createWithResource(this, R.drawable.ic_launcher),
+                    "Stop",
+                    stop,
+                ).build(),
+            )
             .setOngoing(true)
             .build()
     }
