@@ -12,8 +12,8 @@ dist/
 
 # Expo / React Native
 .expo/
-android/
-ios/
+app/android/
+app/ios/
 *.apk
 *.aab
 
@@ -21,3 +21,10 @@ ios/
 .DS_Store
 .idea/
 .vscode/
+
+# Android / Gradle
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+*.apk

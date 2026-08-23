@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!--
+      Draw the HUD on top of whatever app is in front. Granted by hand in
+      Settings -> Display over other apps; Android will not prompt for it inline.
+    -->
+    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
+
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <uses-permission android:name="android.permission.INTERNET" />
+
+    <!--
+      The overlay lives in a foreground service, because a plain Activity is torn down the
+      moment another app comes forward — which is exactly when the HUD needs to still exist.
+      From Android 14 a foreground service must declare its type, and using the microphone
+      from one requires the microphone type specifically.
+    -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+
+    <application
+        android:allowBackup="false"
+        android:icon="@drawable/ic_launcher"
+        android:label="Vaelen"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.Vaelen">
+
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:label="Vaelen"
+            android:theme="@style/Theme.Vaelen">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <service
+            android:name=".overlay.OverlayService"
+            android:exported="false"
+            android:foregroundServiceType="microphone" />
+
+    </application>
+</manifest>

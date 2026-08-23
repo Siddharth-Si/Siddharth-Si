@@ -1,0 +1,269 @@
+package com.siddharth.vaelen
+
+import android.content.Intent
+import android.net.Uri
+import android.os.Bundle
+import android.provider.Settings
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Switch
+import androidx.compose.material3.SwitchDefaults
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.siddharth.vaelen.core.Capabilities
+import com.siddharth.vaelen.overlay.OverlayService
+
+private val BG = Color(0xFF0B0E13)
+private val SURFACE = Color(0xFF161A21)
+private val TEXT = Color(0xFFE8EBF0)
+private val DIM = Color(0xFF9AA4B2)
+private val ACCENT = Color(0xFF7FD6FF)
+private val WARN = Color(0xFFF2B37A)
+
+/**
+ * The control surface.
+ *
+ * This screen exists before any of the capabilities it governs, because an assistant that
+ * can see your screen, hear your room and act on your phone is only acceptable if every one
+ * of those is separately visible and separately switchable. Nothing in the app acts without
+ * checking these first.
+ */
+class MainActivity : ComponentActivity() {
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        val capabilities = Capabilities(this)
+        setContent { SettingsScreen(capabilities) }
+    }
+
+    @Composable
+    private fun SettingsScreen(capabilities: Capabilities) {
+        var master by remember { mutableStateOf(capabilities.masterEnabled) }
+        var overlay by remember { mutableStateOf(capabilities.overlayEnabled) }
+        var mic by remember { mutableStateOf(capabilities.micEnabled) }
+        var speech by remember { mutableStateOf(capabilities.speechEnabled) }
+        var appAwareness by remember { mutableStateOf(capabilities.appAwareness) }
+        var screenReading by remember { mutableStateOf(capabilities.screenReading) }
+        var sendScreen by remember { mutableStateOf(capabilities.sendScreenToModel) }
+        var deviceActions by remember { mutableStateOf(capabilities.deviceActions) }
+        var confirm by remember { mutableStateOf(capabilities.confirmBeforeActing) }
+
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(BG)
+                .verticalScroll(rememberScrollState())
+                .padding(20.dp),
+        ) {
+            Spacer(Modifier.height(28.dp))
+            Text("VAELEN", color = TEXT, fontSize = 22.sp, fontWeight = FontWeight.Bold, letterSpacing = 4.sp)
+            Spacer(Modifier.height(6.dp))
+            Text(
+                "Everything it may touch, and nothing it may touch without you saying so.",
+                color = DIM,
+                fontSize = 13.sp,
+            )
+
+            Spacer(Modifier.height(24.dp))
+
+            Toggle("Vaelen enabled", "The single switch that stops everything.", master) {
+                master = it
+                capabilities.masterEnabled = it
+                if (!it) OverlayService.stop(this@MainActivity)
+            }
+
+            SectionTitle("Presence")
+
+            Toggle(
+                "Float over other apps",
+                "Shows a bubble you can tap from inside any app.",
+                overlay,
+            ) {
+                overlay = it
+                capabilities.overlayEnabled = it
+                if (it) {
+                    if (OverlayService.canDrawOverlays(this@MainActivity)) {
+                        OverlayService.start(this@MainActivity)
+                    } else {
+                        requestOverlayPermission()
+                    }
+                } else {
+                    OverlayService.stop(this@MainActivity)
+                }
+            }
+
+            if (overlay && !OverlayService.canDrawOverlays(this@MainActivity)) {
+                PermissionPrompt("Android needs you to allow this by hand.") {
+                    requestOverlayPermission()
+                }
+            }
+
+            SectionTitle("Voice")
+
+            Toggle("Listen", "Use the microphone.", mic) {
+                mic = it
+                capabilities.micEnabled = it
+            }
+            Toggle("Speak", "Read replies aloud.", speech) {
+                speech = it
+                capabilities.speechEnabled = it
+            }
+
+            SectionTitle("Awareness")
+
+            Toggle(
+                "Know which app I'm in",
+                "The app's name only — not what's inside it.",
+                appAwareness,
+            ) {
+                appAwareness = it
+                capabilities.appAwareness = it
+            }
+
+            Toggle(
+                "Read what's on screen",
+                "Lets it answer about what you're looking at. This is the one that can see a message, a balance or a one-time code.",
+                screenReading,
+            ) {
+                screenReading = it
+                capabilities.screenReading = it
+                // Sending is meaningless without reading, and leaving it set would be a
+                // switch that silently turns itself back on later.
+                if (!it) {
+                    sendScreen = false
+                    capabilities.sendScreenToModel = false
+                }
+            }
+
+            if (screenReading) {
+                Toggle(
+                    "Send screen text to the AI",
+                    "Off means the screen never leaves your phone. On the free tier, Google's terms allow training on whatever it receives — including this.",
+                    sendScreen,
+                    warn = true,
+                ) {
+                    sendScreen = it
+                    capabilities.sendScreenToModel = it
+                }
+            }
+
+            SectionTitle("Actions")
+
+            Toggle(
+                "Act on my phone",
+                "Open apps, tap, scroll and type on your behalf.",
+                deviceActions,
+            ) {
+                deviceActions = it
+                capabilities.deviceActions = it
+            }
+
+            Toggle(
+                "Ask before acting",
+                "Confirm anything that sends, spends, deletes or changes a setting.",
+                confirm,
+            ) {
+                confirm = it
+                capabilities.confirmBeforeActing = it
+            }
+
+            Spacer(Modifier.height(24.dp))
+            Text(
+                "Always blind to: banking, payment and password apps — whatever the switches above say.",
+                color = DIM,
+                fontSize = 12.sp,
+            )
+            Spacer(Modifier.height(40.dp))
+        }
+    }
+
+    @Composable
+    private fun SectionTitle(text: String) {
+        Spacer(Modifier.height(22.dp))
+        Text(text.uppercase(), color = ACCENT, fontSize = 11.sp, letterSpacing = 2.sp, fontWeight = FontWeight.Bold)
+        Spacer(Modifier.height(8.dp))
+    }
+
+    @Composable
+    private fun Toggle(
+        title: String,
+        subtitle: String,
+        checked: Boolean,
+        warn: Boolean = false,
+        onChange: (Boolean) -> Unit,
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(vertical = 6.dp)
+                .background(SURFACE)
+                .padding(14.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween,
+        ) {
+            Column(modifier = Modifier.fillMaxWidth(0.78f)) {
+                Text(title, color = if (warn) WARN else TEXT, fontSize = 15.sp, fontWeight = FontWeight.Medium)
+                Spacer(Modifier.height(3.dp))
+                Text(subtitle, color = DIM, fontSize = 12.sp)
+            }
+            Switch(
+                checked = checked,
+                onCheckedChange = onChange,
+                colors = SwitchDefaults.colors(
+                    checkedThumbColor = BG,
+                    checkedTrackColor = if (warn) WARN else ACCENT,
+                ),
+            )
+        }
+    }
+
+    @Composable
+    private fun PermissionPrompt(message: String, onClick: () -> Unit) {
+        Spacer(Modifier.height(8.dp))
+        Text(message, color = WARN, fontSize = 12.sp)
+        Spacer(Modifier.height(6.dp))
+        Button(
+            onClick = onClick,
+            colors = ButtonDefaults.buttonColors(containerColor = ACCENT, contentColor = BG),
+        ) {
+            Text("Open Android settings")
+        }
+    }
+
+    /**
+     * "Display over other apps" cannot be granted from an in-app dialog — Android only
+     * lets the user turn it on in Settings, which is why this opens Settings rather than
+     * prompting.
+     */
+    private fun requestOverlayPermission() {
+        startActivity(
+            Intent(
+                Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
+                Uri.parse("package:$packageName"),
+            ),
+        )
+    }
+}
