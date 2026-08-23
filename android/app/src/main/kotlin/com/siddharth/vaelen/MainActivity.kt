@@ -2,6 +2,7 @@ package com.siddharth.vaelen
 
 import android.Manifest
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
@@ -38,6 +39,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import android.speech.SpeechRecognizer
 import com.siddharth.vaelen.core.Capabilities
 import com.siddharth.vaelen.core.Settings
 import com.siddharth.vaelen.overlay.OverlayService
@@ -243,6 +245,34 @@ class MainActivity : ComponentActivity() {
             ) {
                 confirm = it
                 capabilities.confirmBeforeActing = it
+            }
+
+            SectionTitle("Ready?")
+
+            // Everything in the chain, stated plainly. Built after "it's not responding",
+            // which was impossible to diagnose from the outside because every failure looked
+            // identical: a silent face.
+            val checks = remember(resumeTick, apiKey, mic, overlay) {
+                listOf(
+                    "Can draw over apps" to canDrawOverlay,
+                    "Microphone permission" to (
+                        checkSelfPermission(Manifest.permission.RECORD_AUDIO) ==
+                            PackageManager.PERMISSION_GRANTED
+                        ),
+                    "Speech recogniser on this phone" to
+                        SpeechRecognizer.isRecognitionAvailable(this@MainActivity),
+                    "API key saved" to apiKey.isNotBlank(),
+                    "Listen switched on" to mic,
+                    "Float over other apps switched on" to overlay,
+                )
+            }
+            for ((label, ok) in checks) {
+                Text(
+                    (if (ok) "✓  " else "✗  ") + label,
+                    color = if (ok) ACCENT else WARN,
+                    fontSize = 13.sp,
+                )
+                Spacer(Modifier.height(4.dp))
             }
 
             SectionTitle("Brain")

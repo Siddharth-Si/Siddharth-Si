@@ -21,6 +21,7 @@ import android.view.View
 import android.view.ViewConfiguration
 import android.view.WindowManager
 import android.widget.FrameLayout
+import android.widget.TextView
 import com.siddharth.vaelen.MainActivity
 import com.siddharth.vaelen.R
 import com.siddharth.vaelen.assistant.Conversation
@@ -47,6 +48,7 @@ class OverlayService : Service() {
 
     private var root: FrameLayout? = null
     private var faceView: FaceView? = null
+    private var caption: TextView? = null
     private var conversation: Conversation? = null
     private var params: WindowManager.LayoutParams? = null
     private var expanded = false
@@ -136,6 +138,29 @@ class OverlayService : Service() {
             ),
         )
 
+        // Speech was the only output this had, so anything that failed before speech worked
+        // produced silence and no explanation — including the ordinary case of not having
+        // pasted an API key yet. The caption is what makes it possible to tell "it is
+        // thinking" from "it is broken", and it doubles as a way to read a reply with the
+        // voice switched off.
+        val text = TextView(this).apply {
+            setTextColor(0xFFDCF6FF.toInt())
+            setShadowLayer(6f, 0f, 0f, 0xCC000000.toInt())
+            textSize = 14f
+            maxLines = 5
+            setPadding(dp(18), dp(6), dp(18), dp(14))
+            gravity = Gravity.CENTER_HORIZONTAL
+            visibility = View.GONE
+        }
+        container.addView(
+            text,
+            FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.MATCH_PARENT,
+                FrameLayout.LayoutParams.WRAP_CONTENT,
+                Gravity.BOTTOM,
+            ),
+        )
+
         bubble = startingPosition()
         val layout = collapsedParams(bubble)
         container.setOnTouchListener(DragHandler())
@@ -143,14 +168,22 @@ class OverlayService : Service() {
         windowManager.addView(container, layout)
         root = container
         faceView = face
+        caption = text
         params = layout
         conversation = Conversation(
             context = this,
             face = face,
             capabilities = capabilities,
             settings = settings,
+            onTranscript = { line -> showCaption(line) },
             onIdle = { if (expanded) collapse() },
         )
+    }
+
+    private fun showCaption(line: String) {
+        val view = caption ?: return
+        view.text = line
+        view.visibility = if (expanded && line.isNotBlank()) View.VISIBLE else View.GONE
     }
 
     /**
@@ -166,7 +199,6 @@ class OverlayService : Service() {
         private var startY = 0
         private var touchX = 0f
         private var touchY = 0f
-        private var downAt = 0L
         private var dragging = false
 
         override fun onTouch(view: View, event: MotionEvent): Boolean {
@@ -178,7 +210,6 @@ class OverlayService : Service() {
                     startY = layout.y
                     touchX = event.rawX
                     touchY = event.rawY
-                    downAt = System.currentTimeMillis()
                     dragging = false
                     true
                 }
@@ -189,7 +220,7 @@ class OverlayService : Service() {
 
                     val dx = (event.rawX - touchX).toInt()
                     val dy = (event.rawY - touchY).toInt()
-                    if (!dragging && !BubblePosition.isTap(dx, dy, 0L, touchSlop)) dragging = true
+                    if (!dragging && !BubblePosition.isTap(dx, dy, touchSlop)) dragging = true
 
                     if (dragging) {
                         val next = BubblePosition.clamp(
@@ -209,14 +240,13 @@ class OverlayService : Service() {
                 }
 
                 MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
-                    val elapsed = System.currentTimeMillis() - downAt
                     val dx = (event.rawX - touchX).toInt()
                     val dy = (event.rawY - touchY).toInt()
-                    val tapped = BubblePosition.isTap(dx, dy, elapsed, touchSlop)
+                    val tapped = !dragging && BubblePosition.isTap(dx, dy, touchSlop)
 
                     if (expanded) {
                         if (tapped) collapse()
-                    } else if (!dragging && tapped) {
+                    } else if (tapped) {
                         view.performClick()
                         expand()
                     } else {
@@ -271,6 +301,14 @@ class OverlayService : Service() {
 
         applyExpanded(layout)
         runCatching { windowManager.updateViewLayout(container, layout) }
+        caption?.visibility = View.VISIBLE
+
+        // Re-enter the foreground with the type that is true *now*. The service usually
+        // starts before Listen has ever been switched on, so it entered as specialUse — and
+        // on Android 14+ a service of that type is refused the microphone outright. Without
+        // this, granting the permission later never took effect and the recogniser simply
+        // never heard anything.
+        enterForeground()
         conversation?.begin()
     }
 
@@ -282,6 +320,7 @@ class OverlayService : Service() {
 
         conversation?.stop()
         faceView?.state = FaceView.State.IDLE
+        caption?.visibility = View.GONE
         applyCollapsed(layout, bubble)
         runCatching { windowManager.updateViewLayout(container, layout) }
     }
@@ -399,6 +438,7 @@ class OverlayService : Service() {
         }
         root = null
         faceView = null
+        caption = null
         params = null
         super.onDestroy()
     }

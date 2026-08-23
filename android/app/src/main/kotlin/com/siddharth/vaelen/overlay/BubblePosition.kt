@@ -24,15 +24,17 @@ object BubblePosition {
      */
     const val DEFAULT_SLOP = 24
 
-    /** Past this, a press is a drag even if the finger never moved far. */
-    const val LONG_PRESS_MS = 400L
-
     /**
-     * A tap is short *and* still. Either alone is not enough: resting a finger on the bubble
-     * and moving it a hair should not open the face, and a fast flick should not either.
+     * A tap is a press that did not travel. Duration deliberately does not come into it.
+     *
+     * An earlier version also required the press to be under 400ms, and that was the bug
+     * that made the bubble look dead: hold it a beat longer than a flick — which a
+     * deliberate press very often is — and it counted as neither a tap nor a drag, so
+     * nothing happened at all. Distance alone answers the only question being asked, which
+     * is whether you were moving the bubble or pressing it.
      */
-    fun isTap(dx: Int, dy: Int, elapsedMs: Long, slop: Int = DEFAULT_SLOP): Boolean =
-        hypot(dx.toDouble(), dy.toDouble()) <= slop && elapsedMs < LONG_PRESS_MS
+    fun isTap(dx: Int, dy: Int, slop: Int = DEFAULT_SLOP): Boolean =
+        hypot(dx.toDouble(), dy.toDouble()) <= slop
 
     /** Keeps the bubble wholly on screen, however hard it is flung at a corner. */
     fun clamp(

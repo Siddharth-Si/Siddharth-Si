@@ -13,33 +13,38 @@ private const val BUBBLE_H = 240
 class BubblePositionTest {
 
     @Test
-    fun `a short still press is a tap`() {
-        assertTrue(BubblePosition.isTap(dx = 0, dy = 0, elapsedMs = 90))
+    fun `a still press is a tap`() {
+        assertTrue(BubblePosition.isTap(dx = 0, dy = 0))
     }
 
     @Test
     fun `a slightly shaky thumb is still a tap`() {
         // Nobody presses a bubble without moving at all, and a tap that fails because your
         // thumb drifted three pixels reads as the app being broken.
-        assertTrue(BubblePosition.isTap(dx = 5, dy = 4, elapsedMs = 120))
+        assertTrue(BubblePosition.isTap(dx = 5, dy = 4))
     }
 
     @Test
     fun `a press that travels is a drag, not a tap`() {
         // The failure this exists to stop: the face opening every time you try to move it.
-        assertFalse(BubblePosition.isTap(dx = 90, dy = 10, elapsedMs = 120))
-        assertFalse(BubblePosition.isTap(dx = 0, dy = 70, elapsedMs = 120))
+        assertFalse(BubblePosition.isTap(dx = 90, dy = 10))
+        assertFalse(BubblePosition.isTap(dx = 0, dy = 70))
     }
 
     @Test
-    fun `a long press is not a tap even if the finger never moved`() {
-        assertFalse(BubblePosition.isTap(dx = 1, dy = 1, elapsedMs = 900))
+    fun `a slow, deliberate press is still a tap`() {
+        // This is the regression. isTap also required the press to be under 400ms, so
+        // holding the bubble a beat longer than a flick counted as neither tap nor drag and
+        // nothing happened at all — the bubble looked completely dead. Duration must not
+        // come into it: the only question is whether the finger travelled.
+        assertTrue(BubblePosition.isTap(dx = 1, dy = 1))
+        assertTrue(BubblePosition.isTap(dx = 0, dy = 0))
     }
 
     @Test
     fun `respects a custom slop, since the real one comes from the system`() {
-        assertTrue(BubblePosition.isTap(dx = 20, dy = 0, elapsedMs = 50, slop = 40))
-        assertFalse(BubblePosition.isTap(dx = 20, dy = 0, elapsedMs = 50, slop = 10))
+        assertTrue(BubblePosition.isTap(dx = 20, dy = 0, slop = 40))
+        assertFalse(BubblePosition.isTap(dx = 20, dy = 0, slop = 10))
     }
 
     @Test

@@ -37,6 +37,9 @@ class Conversation(
     private val main = Handler(Looper.getMainLooper())
     private val splitter = SentenceSplitter()
 
+    /** The reply as it arrives, so the caption can show it building rather than appearing. */
+    private val reply = StringBuilder()
+
     private val brain = Brain(apiKeyProvider = { settings.apiKey })
 
     private val mouth = Mouth(
@@ -82,10 +85,13 @@ class Conversation(
     }
 
     fun begin() {
-        if (!capabilities.masterEnabled) return
+        if (!capabilities.masterEnabled) {
+            trouble("Vaelen is switched off in settings.")
+            return
+        }
 
         if (!settings.hasApiKey) {
-            trouble("I don't have an API key yet. Add one in settings.")
+            trouble("No API key yet. Add one in settings — the Brain section.")
             return
         }
 
@@ -94,6 +100,12 @@ class Conversation(
             return
         }
 
+        if (!ears.available()) {
+            trouble("This phone has no speech recogniser available.")
+            return
+        }
+
+        onTranscript("Listening…")
         face.state = FaceView.State.LISTENING
         startTicking()
         ears.start()
@@ -119,10 +131,11 @@ class Conversation(
     }
 
     private fun heard(text: String) {
-        onTranscript(text)
+        onTranscript("\u201c$text\u201d\n\nThinking…")
         face.state = FaceView.State.THINKING
         targetMouth = 0f
         splitter.reset()
+        synchronized(reply) { reply.setLength(0) }
 
         brain.ask(
             text,
@@ -131,8 +144,10 @@ class Conversation(
                     // Split on the worker thread — it is pure string work, and doing it here
                     // keeps the main thread free while tokens are pouring in.
                     val sentences = splitter.push(delta)
-                    if (sentences.isNotEmpty()) {
-                        main.post { sentences.forEach { line -> speak(line) } }
+                    val soFar = synchronized(reply) { reply.append(delta).toString() }
+                    main.post {
+                        onTranscript(soFar)
+                        sentences.forEach { line -> speak(line) }
                     }
                 }
 
