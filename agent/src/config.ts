@@ -23,6 +23,18 @@ export interface Config {
   conversation: ModelConfig;
 
   /**
+   * Models to try, in order, when the conversation model is unavailable.
+   *
+   * Not a nicety. The free tier's popular models are genuinely oversubscribed — in real
+   * use two of three requests came back 503 from `gemini-flash-latest` while
+   * `gemini-flash-lite-latest` answered fine on the same key in the same second.
+   *
+   * Only consulted for failures another model could plausibly survive (503, rate limit,
+   * quota, network) and only before any text has been emitted. See providers/fallback.ts.
+   */
+  fallbacks: ModelConfig[];
+
+  /**
    * Model used for unattended background checks. Separate on purpose: the heartbeat runs
    * on the model with the largest free-tier quota so it can never starve conversation.
    */
@@ -94,6 +106,16 @@ export const DEFAULT_CONFIG: Config = {
     model: "gemini-flash-latest",
     maxOutputTokens: 2048,
   },
+
+  // Flash stays first because it's the better model; lite catches it when flash is busy,
+  // which on the free tier is often.
+  fallbacks: [
+    {
+      provider: "gemini",
+      model: "gemini-flash-lite-latest",
+      maxOutputTokens: 2048,
+    },
+  ],
 
   heartbeat: {
     provider: "gemini",

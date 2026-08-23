@@ -14,9 +14,11 @@ export * from "./brain";
 export * from "./systemPrompt";
 export * from "./sentences";
 export * from "./voiceLevel";
+export * from "./mesh";
 
-export { createProvider } from "./providers/factory";
+export { createProvider, createConversationProvider } from "./providers/factory";
 export type { ProviderKeys, CreateProviderOptions } from "./providers/factory";
+export { FallbackProvider } from "./providers/fallback";
 export { GeminiProvider, installFetchPolyfill } from "./providers/gemini";
 export type { GeminiOptions } from "./providers/gemini";
 export { ClaudeProvider } from "./providers/claude";

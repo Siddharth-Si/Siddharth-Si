@@ -18,7 +18,7 @@ import {
   allowAllConfirmer,
   buildSystemPrompt,
   converse,
-  createProvider,
+  createConversationProvider,
   nullAuditLog,
   type Turn,
 } from "@vaelen/agent";
@@ -58,8 +58,10 @@ export function useConversation(apiKey: string, speaker: AppSpeaker): UseConvers
   // having the screen guess from `thinking`.
   useEffect(() => speaker.onSpeechEnd(() => setSpeaking(false)), [speaker]);
 
+  // The chain, not a bare provider. On the free tier flash returns 503 often enough that
+  // a single-model setup fails more often than it works.
   const provider = useMemo(
-    () => createProvider(DEFAULT_CONFIG.conversation, { gemini: apiKey }),
+    () => createConversationProvider(DEFAULT_CONFIG, { gemini: apiKey }),
     [apiKey],
   );
 

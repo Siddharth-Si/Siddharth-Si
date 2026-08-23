@@ -4,9 +4,10 @@
  */
 
 import { ProviderError } from "../errors";
-import type { ModelConfig } from "../config";
+import type { Config, ModelConfig } from "../config";
 import type { Provider } from "../types";
 import { ClaudeProvider } from "./claude";
+import { FallbackProvider } from "./fallback";
 import { GeminiProvider } from "./gemini";
 
 export interface ProviderKeys {
@@ -17,6 +18,32 @@ export interface ProviderKeys {
 export interface CreateProviderOptions {
   /** React Native only: Expo's fetch, so streaming works under Hermes. */
   fetchImpl?: typeof fetch;
+  /** Called when one model is skipped for another, so it can be logged. */
+  onFallback?: (from: string, to: string, reason: ProviderError) => void;
+}
+
+/**
+ * The conversation provider plus its fallback chain.
+ *
+ * This is what the app and CLI should use. Building the bare `createProvider` on its own
+ * leaves you one 503 away from a dead turn, and on the free tier that happens constantly.
+ */
+export function createConversationProvider(
+  config: Config,
+  keys: ProviderKeys,
+  opts: CreateProviderOptions = {},
+): Provider {
+  const chain = [config.conversation, ...config.fallbacks].map((model) =>
+    createProvider(model, keys, opts),
+  );
+
+  // A single-entry chain would still work, but wrapping it adds a layer of indirection to
+  // every stack trace for no benefit.
+  if (chain.length === 1) return chain[0] as Provider;
+
+  return new FallbackProvider(chain, {
+    ...(opts.onFallback ? { onFallback: opts.onFallback } : {}),
+  });
 }
 
 export function createProvider(

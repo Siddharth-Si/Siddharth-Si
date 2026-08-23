@@ -22,7 +22,7 @@ import {
 import { DEFAULT_CONFIG, type FaceState } from "@vaelen/agent";
 
 import { ContextPanel, type Slot } from "../hud/ContextPanel";
-import { Face } from "../hud/Face";
+import { HoloFace } from "../hud/HoloFace";
 import { LevelMeter, Rail, Readout } from "../hud/Rail";
 import { useFaceAnimation } from "../hud/useFaceAnimation";
 import type { AppSpeaker } from "../speaker";
@@ -114,7 +114,7 @@ export function ChatScreen({ apiKey, speaker }: { apiKey: string; speaker: AppSp
         </Rail>
 
         <View style={styles.faceSlot}>
-          <Face state={state} animation={animation} />
+          <HoloFace state={state} animation={animation} />
         </View>
 
         <Rail side="right">

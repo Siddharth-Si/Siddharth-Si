@@ -25,7 +25,13 @@ export interface FaceAnimation {
   spin: Animated.Value;
   /** Overall glow intensity, lifts when active. */
   glow: Animated.Value;
+  /** One per mesh band. Twinkles the dots on offset phases. */
+  shimmer: Animated.Value[];
+  /** Continuous 0..1 ramp driving the background rain. */
+  rain: Animated.Value;
 }
+
+const SHIMMER_BANDS = 3;
 
 export interface FaceSignals {
   state: FaceState;
@@ -45,6 +51,8 @@ export function useFaceAnimation(signals: FaceSignals): FaceAnimation {
       breath: new Animated.Value(0),
       spin: new Animated.Value(0),
       glow: new Animated.Value(0.35),
+      shimmer: Array.from({ length: SHIMMER_BANDS }, () => new Animated.Value(0.65)),
+      rain: new Animated.Value(0),
     }),
     [],
   );
@@ -167,6 +175,53 @@ export function useFaceAnimation(signals: FaceSignals): FaceAnimation {
       useNativeDriver: true,
     }).start();
   }, [state, values.glow]);
+
+  // ---- Mesh shimmer -------------------------------------------------------------------
+  useEffect(() => {
+    // Bands twinkle out of phase so the mesh looks alive rather than pulsing as one slab.
+    const loops = values.shimmer.map((band, index) => {
+      const loop = Animated.loop(
+        Animated.sequence([
+          Animated.timing(band, {
+            toValue: 1,
+            duration: 1500 + index * 260,
+            easing: Easing.inOut(Easing.sin),
+            useNativeDriver: true,
+          }),
+          Animated.timing(band, {
+            toValue: 0.42,
+            duration: 1500 + index * 260,
+            easing: Easing.inOut(Easing.sin),
+            useNativeDriver: true,
+          }),
+        ]),
+      );
+      // Stagger the starts too, or same-length bands would drift into sync eventually.
+      const timer = setTimeout(() => loop.start(), index * 420);
+      return { loop, timer };
+    });
+
+    return () => {
+      for (const { loop, timer } of loops) {
+        clearTimeout(timer);
+        loop.stop();
+      }
+    };
+  }, [values.shimmer]);
+
+  // ---- Background rain ------------------------------------------------------------------
+  useEffect(() => {
+    const loop = Animated.loop(
+      Animated.timing(values.rain, {
+        toValue: 1,
+        duration: 4200,
+        easing: Easing.linear,
+        useNativeDriver: true,
+      }),
+    );
+    loop.start();
+    return () => loop.stop();
+  }, [values.rain]);
 
   // ---- Blinking ----------------------------------------------------------------------
   useEffect(() => {

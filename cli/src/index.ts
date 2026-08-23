@@ -20,7 +20,7 @@ import {
   ToolRegistry,
   buildSystemPrompt,
   converse,
-  createProvider,
+  createConversationProvider,
   type Config,
   type Provider,
   type Turn,
@@ -47,10 +47,19 @@ async function main(): Promise<void> {
 
   let provider: Provider;
   try {
-    provider = demo ? demoProvider() : createProvider(config.conversation, {
-      gemini: process.env["GEMINI_API_KEY"],
-      claude: process.env["ANTHROPIC_API_KEY"],
-    });
+    provider = demo
+      ? demoProvider()
+      : createConversationProvider(
+          config,
+          {
+            gemini: process.env["GEMINI_API_KEY"],
+            claude: process.env["ANTHROPIC_API_KEY"],
+          },
+          {
+            onFallback: (from, to) =>
+              console.error(`${DIM}${from} unavailable — falling back to ${to}${RESET}`),
+          },
+        );
   } catch (err) {
     if (err instanceof ProviderError) {
       console.error(`${RED}${err.message}${RESET}`);
@@ -199,6 +208,10 @@ function resolveConfig(base: Config): Config {
       ? {
           ...base,
           conversation: { provider: "claude", model: "claude-opus-5", maxOutputTokens: 2048 },
+          // Cleared deliberately. Inheriting Gemini's fallbacks here would mean asking for
+          // Claude and silently getting answered by Gemini the moment Claude hiccups —
+          // which is exactly the kind of surprise a provider switch must not spring.
+          fallbacks: [],
           heartbeat: { provider: "claude", model: "claude-haiku-4-5", maxOutputTokens: 1024 },
         }
       : base;
