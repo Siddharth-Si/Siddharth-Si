@@ -61,4 +61,8 @@ dependencies {
     implementation("androidx.compose.material3:material3")
 
     testImplementation("junit:junit:4.13.2")
+    // Android ships org.json as stubs that throw "Stub!" in JVM unit tests. The real
+    // implementation on the test classpath is what lets the Gemini wire format be tested
+    // without a device — which is the only way it gets tested at all.
+    testImplementation("org.json:json:20231013")
 }

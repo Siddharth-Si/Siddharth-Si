@@ -22,6 +22,8 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
@@ -37,6 +39,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.siddharth.vaelen.core.Capabilities
+import com.siddharth.vaelen.core.Settings
 import com.siddharth.vaelen.overlay.OverlayService
 
 private val BG = Color(0xFF0B0E13)
@@ -75,7 +78,8 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val capabilities = Capabilities(this)
-        setContent { SettingsScreen(capabilities) }
+        val settings = Settings(this)
+        setContent { SettingsScreen(capabilities, settings) }
     }
 
     override fun onResume() {
@@ -104,7 +108,7 @@ class MainActivity : ComponentActivity() {
     }
 
     @Composable
-    private fun SettingsScreen(capabilities: Capabilities) {
+    private fun SettingsScreen(capabilities: Capabilities, settings: Settings) {
         var master by remember { mutableStateOf(capabilities.masterEnabled) }
         var overlay by remember { mutableStateOf(capabilities.overlayEnabled) }
         var mic by remember { mutableStateOf(capabilities.micEnabled) }
@@ -114,6 +118,8 @@ class MainActivity : ComponentActivity() {
         var sendScreen by remember { mutableStateOf(capabilities.sendScreenToModel) }
         var deviceActions by remember { mutableStateOf(capabilities.deviceActions) }
         var confirm by remember { mutableStateOf(capabilities.confirmBeforeActing) }
+
+        var apiKey by remember { mutableStateOf(settings.apiKey) }
 
         // Reading resumeTick here is what subscribes the screen to it.
         val canDrawOverlay = remember(resumeTick) { OverlayService.canDrawOverlays(this@MainActivity) }
@@ -238,6 +244,40 @@ class MainActivity : ComponentActivity() {
                 confirm = it
                 capabilities.confirmBeforeActing = it
             }
+
+            SectionTitle("Brain")
+
+            Text(
+                if (apiKey.isBlank()) {
+                    "Vaelen can't answer without a Gemini API key. Get a free one at aistudio.google.com and paste it here."
+                } else {
+                    "Key saved. It stays on this phone and is only ever sent to Google's API."
+                },
+                color = if (apiKey.isBlank()) WARN else DIM,
+                fontSize = 12.sp,
+            )
+            Spacer(Modifier.height(8.dp))
+            OutlinedTextField(
+                value = apiKey,
+                onValueChange = {
+                    // Pasted keys routinely arrive with a trailing newline, which produces a
+                    // 400 that reads like a bad key rather than a stray character.
+                    apiKey = it.trim()
+                    settings.apiKey = apiKey
+                },
+                label = { Text("Gemini API key") },
+                singleLine = true,
+                modifier = Modifier.fillMaxWidth(),
+                colors = OutlinedTextFieldDefaults.colors(
+                    focusedTextColor = TEXT,
+                    unfocusedTextColor = TEXT,
+                    focusedBorderColor = ACCENT,
+                    unfocusedBorderColor = DIM,
+                    focusedLabelColor = ACCENT,
+                    unfocusedLabelColor = DIM,
+                    cursorColor = ACCENT,
+                ),
+            )
 
             Spacer(Modifier.height(24.dp))
             Text(

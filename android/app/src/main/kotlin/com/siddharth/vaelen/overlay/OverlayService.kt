@@ -1,5 +1,6 @@
 package com.siddharth.vaelen.overlay
 
+import android.annotation.SuppressLint
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -13,13 +14,18 @@ import android.graphics.PixelFormat
 import android.graphics.drawable.Icon
 import android.os.Build
 import android.os.IBinder
-import android.provider.Settings
+import android.provider.Settings as AndroidSettings
 import android.view.Gravity
+import android.view.MotionEvent
+import android.view.View
+import android.view.ViewConfiguration
 import android.view.WindowManager
 import android.widget.FrameLayout
 import com.siddharth.vaelen.MainActivity
 import com.siddharth.vaelen.R
+import com.siddharth.vaelen.assistant.Conversation
 import com.siddharth.vaelen.core.Capabilities
+import com.siddharth.vaelen.core.Settings
 import com.siddharth.vaelen.hud.FaceView
 
 /**
@@ -27,20 +33,27 @@ import com.siddharth.vaelen.hud.FaceView
  *
  * A foreground service rather than an Activity, because an Activity is destroyed the moment
  * another app comes forward — which is precisely when the overlay needs to still exist. The
- * notification is not optional decoration: Android requires a visible one for any foreground
- * service, and for something that can listen and draw over your screen, an always-visible
- * reminder that it is running is the right default anyway.
+ * notification is not decoration: Android requires one, and for something that can listen
+ * and draw over your screen, an always-visible reminder that it is running is the right
+ * default anyway.
  *
- * Two states: a small dormant bubble, and the expanded face. Tapping the bubble summons it.
+ * Two states: a small draggable bubble, and the expanded face. Tapping the bubble summons it.
  */
 class OverlayService : Service() {
 
     private lateinit var windowManager: WindowManager
     private lateinit var capabilities: Capabilities
+    private lateinit var settings: Settings
 
     private var root: FrameLayout? = null
     private var faceView: FaceView? = null
+    private var conversation: Conversation? = null
+    private var params: WindowManager.LayoutParams? = null
     private var expanded = false
+
+    /** Where the bubble sits while collapsed. Kept across an expand so it returns home. */
+    private var bubble = BubblePosition.Point(0, 0)
+    private var touchSlop = BubblePosition.DEFAULT_SLOP
 
     override fun onBind(intent: Intent?): IBinder? = null
 
@@ -48,6 +61,8 @@ class OverlayService : Service() {
         super.onCreate()
         windowManager = getSystemService(Context.WINDOW_SERVICE) as WindowManager
         capabilities = Capabilities(this)
+        settings = Settings(this)
+        touchSlop = ViewConfiguration.get(this).scaledTouchSlop
         enterForeground()
     }
 
@@ -89,7 +104,6 @@ class OverlayService : Service() {
             ACTION_SUMMON -> {
                 showOverlay()
                 expand()
-                faceView?.state = FaceView.State.LISTENING
                 return START_STICKY
             }
         }
@@ -106,13 +120,13 @@ class OverlayService : Service() {
         return START_STICKY
     }
 
+    @SuppressLint("ClickableViewAccessibility")
     private fun showOverlay() {
         if (root != null) return
 
         val container = FrameLayout(this)
         // Transparency is baked into the face itself — the bitmap draws at alpha 240 over a
-        // soft scrim, both tuned against a render composited over real app screens. Fading
-        // the View as well would stack a second, unverified reduction on top of that.
+        // soft scrim, both tuned against a render composited over real app screens.
         val face = FaceView(this)
         container.addView(
             face,
@@ -121,59 +135,196 @@ class OverlayService : Service() {
                 FrameLayout.LayoutParams.MATCH_PARENT,
             ),
         )
-        container.setOnClickListener { if (expanded) collapse() else expand() }
 
-        windowManager.addView(container, collapsedParams())
+        bubble = startingPosition()
+        val layout = collapsedParams(bubble)
+        container.setOnTouchListener(DragHandler())
+
+        windowManager.addView(container, layout)
         root = container
         faceView = face
+        params = layout
+        conversation = Conversation(
+            context = this,
+            face = face,
+            capabilities = capabilities,
+            settings = settings,
+            onIdle = { if (expanded) collapse() },
+        )
+    }
+
+    /**
+     * Drag to move, tap to summon.
+     *
+     * Telling the two apart is the whole job: a bubble that opens whenever you try to move
+     * it is worse than one that cannot move at all. A press only becomes a drag once the
+     * finger passes the system's own touch slop, so a tap with a slightly shaky thumb still
+     * counts as a tap.
+     */
+    private inner class DragHandler : View.OnTouchListener {
+        private var startX = 0
+        private var startY = 0
+        private var touchX = 0f
+        private var touchY = 0f
+        private var downAt = 0L
+        private var dragging = false
+
+        override fun onTouch(view: View, event: MotionEvent): Boolean {
+            val layout = params ?: return false
+
+            return when (event.action) {
+                MotionEvent.ACTION_DOWN -> {
+                    startX = layout.x
+                    startY = layout.y
+                    touchX = event.rawX
+                    touchY = event.rawY
+                    downAt = System.currentTimeMillis()
+                    dragging = false
+                    true
+                }
+
+                MotionEvent.ACTION_MOVE -> {
+                    // While expanded the window fills the width; dragging it is meaningless.
+                    if (expanded) return true
+
+                    val dx = (event.rawX - touchX).toInt()
+                    val dy = (event.rawY - touchY).toInt()
+                    if (!dragging && !BubblePosition.isTap(dx, dy, 0L, touchSlop)) dragging = true
+
+                    if (dragging) {
+                        val next = BubblePosition.clamp(
+                            BubblePosition.Point(startX + dx, startY + dy),
+                            layout.width,
+                            layout.height,
+                            screenWidth(),
+                            screenHeight(),
+                        )
+                        if (BubblePosition.moved(BubblePosition.Point(layout.x, layout.y), next)) {
+                            layout.x = next.x
+                            layout.y = next.y
+                            runCatching { windowManager.updateViewLayout(view, layout) }
+                        }
+                    }
+                    true
+                }
+
+                MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
+                    val elapsed = System.currentTimeMillis() - downAt
+                    val dx = (event.rawX - touchX).toInt()
+                    val dy = (event.rawY - touchY).toInt()
+                    val tapped = BubblePosition.isTap(dx, dy, elapsed, touchSlop)
+
+                    if (expanded) {
+                        if (tapped) collapse()
+                    } else if (!dragging && tapped) {
+                        view.performClick()
+                        expand()
+                    } else {
+                        settleBubble(view, layout)
+                    }
+                    true
+                }
+
+                else -> false
+            }
+        }
+    }
+
+    /** Slides to the nearer edge and remembers where it was left. */
+    private fun settleBubble(view: View, layout: WindowManager.LayoutParams) {
+        val snapped = BubblePosition.snapToEdge(
+            BubblePosition.Point(layout.x, layout.y),
+            layout.width,
+            layout.height,
+            screenWidth(),
+            screenHeight(),
+        )
+        layout.x = snapped.x
+        layout.y = snapped.y
+        bubble = snapped
+        runCatching { windowManager.updateViewLayout(view, layout) }
+        settings.saveBubble(snapped.x, snapped.y, screenWidth(), screenHeight())
+    }
+
+    private fun startingPosition(): BubblePosition.Point {
+        val width = dp(BUBBLE_DP_WIDTH)
+        val height = dp(BUBBLE_DP_HEIGHT)
+        if (!settings.hasSavedBubble) {
+            return BubblePosition.default(width, height, screenWidth(), screenHeight())
+        }
+        return BubblePosition.rescale(
+            BubblePosition.Point(settings.bubbleX, settings.bubbleY),
+            settings.bubbleScreenWidth,
+            settings.bubbleScreenHeight,
+            width,
+            height,
+            screenWidth(),
+            screenHeight(),
+        )
     }
 
     private fun expand() {
         val container = root ?: return
+        val layout = params ?: return
+        if (expanded) return
         expanded = true
-        windowManager.updateViewLayout(container, expandedParams())
+
+        applyExpanded(layout)
+        runCatching { windowManager.updateViewLayout(container, layout) }
+        conversation?.begin()
     }
 
     private fun collapse() {
         val container = root ?: return
+        val layout = params ?: return
+        if (!expanded) return
         expanded = false
+
+        conversation?.stop()
         faceView?.state = FaceView.State.IDLE
-        windowManager.updateViewLayout(container, collapsedParams())
+        applyCollapsed(layout, bubble)
+        runCatching { windowManager.updateViewLayout(container, layout) }
     }
 
     /**
-     * Dormant: a small bubble in the corner.
+     * Dormant: a small bubble wherever it was left.
      *
      * NOT_FOCUSABLE keeps the keyboard and touch focus with the app underneath, so the
-     * bubble never steals input from whatever you were doing.
+     * bubble never steals input from whatever you were doing. Gravity is TOP|START because
+     * dragging needs x and y to mean the same thing at both ends of the screen.
      */
-    private fun collapsedParams(): WindowManager.LayoutParams =
+    private fun collapsedParams(at: BubblePosition.Point): WindowManager.LayoutParams =
         WindowManager.LayoutParams(
-            dp(74),
-            dp(96),
+            dp(BUBBLE_DP_WIDTH),
+            dp(BUBBLE_DP_HEIGHT),
             overlayType(),
             WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE,
             PixelFormat.TRANSLUCENT,
         ).apply {
-            gravity = Gravity.END or Gravity.CENTER_VERTICAL
-            x = dp(8)
+            gravity = Gravity.TOP or Gravity.START
+            x = at.x
+            y = at.y
         }
+
+    private fun applyCollapsed(layout: WindowManager.LayoutParams, at: BubblePosition.Point) {
+        layout.width = dp(BUBBLE_DP_WIDTH)
+        layout.height = dp(BUBBLE_DP_HEIGHT)
+        layout.gravity = Gravity.TOP or Gravity.START
+        layout.x = at.x
+        layout.y = at.y
+    }
 
     /**
      * Summoned: large, centred, and still not focusable — you should be able to keep
      * scrolling the app underneath while Vaelen is talking.
      */
-    private fun expandedParams(): WindowManager.LayoutParams =
-        WindowManager.LayoutParams(
-            WindowManager.LayoutParams.MATCH_PARENT,
-            WindowManager.LayoutParams.WRAP_CONTENT,
-            overlayType(),
-            WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE,
-            PixelFormat.TRANSLUCENT,
-        ).apply {
-            gravity = Gravity.CENTER
-            height = dp(340)
-        }
+    private fun applyExpanded(layout: WindowManager.LayoutParams) {
+        layout.width = WindowManager.LayoutParams.MATCH_PARENT
+        layout.height = dp(FACE_DP)
+        layout.gravity = Gravity.CENTER
+        layout.x = 0
+        layout.y = 0
+    }
 
     private fun overlayType(): Int =
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
@@ -184,6 +335,10 @@ class OverlayService : Service() {
         }
 
     private fun dp(value: Int): Int = (value * resources.displayMetrics.density).toInt()
+
+    private fun screenWidth(): Int = resources.displayMetrics.widthPixels
+
+    private fun screenHeight(): Int = resources.displayMetrics.heightPixels
 
     private fun buildNotification(): Notification {
         val manager = getSystemService(NotificationManager::class.java)
@@ -235,6 +390,8 @@ class OverlayService : Service() {
     }
 
     override fun onDestroy() {
+        conversation?.destroy()
+        conversation = null
         root?.let { view ->
             // Guarded: removing a view that was never attached, or was already removed by
             // the system, throws and would crash the service on the way out.
@@ -242,18 +399,22 @@ class OverlayService : Service() {
         }
         root = null
         faceView = null
+        params = null
         super.onDestroy()
     }
 
     companion object {
         private const val CHANNEL_ID = "vaelen.overlay"
         private const val NOTIFICATION_ID = 1
+        private const val BUBBLE_DP_WIDTH = 74
+        private const val BUBBLE_DP_HEIGHT = 88
+        private const val FACE_DP = 340
 
         const val ACTION_STOP = "com.siddharth.vaelen.STOP_OVERLAY"
         const val ACTION_SUMMON = "com.siddharth.vaelen.SUMMON"
 
         fun canDrawOverlays(context: Context): Boolean =
-            Build.VERSION.SDK_INT < Build.VERSION_CODES.M || Settings.canDrawOverlays(context)
+            Build.VERSION.SDK_INT < Build.VERSION_CODES.M || AndroidSettings.canDrawOverlays(context)
 
         fun start(context: Context) {
             val intent = Intent(context, OverlayService::class.java)
