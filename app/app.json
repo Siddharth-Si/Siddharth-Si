@@ -1,0 +1,32 @@
+{
+  "expo": {
+    "name": "Vaelen",
+    "slug": "vaelen",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "scheme": "vaelen",
+    "userInterfaceStyle": "automatic",
+    "newArchEnabled": true,
+    "android": {
+      "package": "com.siddharth.vaelen",
+      "edgeToEdgeEnabled": true,
+      "permissions": [
+        "android.permission.RECORD_AUDIO",
+        "android.permission.INTERNET"
+      ]
+    },
+    "plugins": [
+      [
+        "expo-speech-recognition",
+        {
+          "microphonePermission": "Vaelen needs the microphone so you can talk to it.",
+          "speechRecognitionPermission": "Vaelen needs speech recognition to understand what you say.",
+          "androidSpeechServicePackages": ["com.google.android.googlequicksearchbox"]
+        }
+      ]
+    ],
+    "experiments": {
+      "typedRoutes": false
+    }
+  }
+}

@@ -5,10 +5,13 @@
   "description": "Vaelen — a voice-first personal assistant for Android",
   "workspaces": [
     "agent",
-    "cli"
+    "cli",
+    "app"
   ],
   "scripts": {
     "cli": "npm run cli --workspace=@vaelen/cli",
+    "android": "npm run android --workspace=@vaelen/app",
+    "start": "npm run start --workspace=@vaelen/app",
     "typecheck": "tsc --build",
     "test": "vitest run",
     "test:watch": "vitest"

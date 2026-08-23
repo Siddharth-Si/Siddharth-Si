@@ -18,12 +18,17 @@ Built in tiers, each one runnable and verified before the next starts.
 | Tier | | Status |
 |---|---|---|
 | 0 | Spec (`AGENT.md`) | ✅ |
-| 1 | The brain — streaming text conversation | ✅ |
-| 2 | The hands — tool registry and the five families | — |
-| 3 | Ears and mouth — push-to-talk voice | — |
+| 1 | The brain — streaming text conversation | ✅ verified against the live API |
+| 3 | Ears and mouth — push-to-talk voice, Android app | ✅ built, **untested on a device** |
+| 2 | The hands — tool registry and the five families | next |
 | 4 | Memory — facts that survive a restart | — |
 | 5 | The heartbeat — it reaches out first | — |
 | 6 | The rails — confirmation gate, config, audit log, kill switch | — |
+
+Tier 3 was brought forward ahead of Tier 2 deliberately — having something on the phone
+sooner beat having something more capable on a laptop.
+
+**To put it on your phone: [`INSTALL.md`](./INSTALL.md).**
 
 ## Layout
 
@@ -31,8 +36,12 @@ Built in tiers, each one runnable and verified before the next starts.
 agent/    The core. Plain TypeScript, no React Native, no Node-only imports.
           Runs unchanged in Node and on the phone.
 cli/      Node harness. This is where the core actually gets tested.
-app/      The Expo app. (Tier 3.)
+app/      The Expo app — screens, and the phone's voice wired to the core.
 ```
+
+The app contains no agent logic. A spoken turn and a typed turn both call the same
+`converse()` the CLI calls; voice is transcription on the way in and speech on the way out.
+If agent behaviour ever starts appearing in `app/`, that's the bug to fix.
 
 The core talks to the outside world only through the interfaces in
 [`agent/src/ports.ts`](./agent/src/ports.ts). The CLI supplies fakes (console speaker,

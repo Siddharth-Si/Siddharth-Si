@@ -1,0 +1,23 @@
+{
+  "name": "@vaelen/app",
+  "version": "0.1.0",
+  "private": true,
+  "main": "index.ts",
+  "scripts": {
+    "android": "expo run:android",
+    "start": "expo start --dev-client"
+  },
+  "dependencies": {
+    "@vaelen/agent": "*",
+    "expo": "~57.0.15",
+    "expo-secure-store": "~57.0.1",
+    "expo-speech": "~57.0.1",
+    "expo-speech-recognition": "~56.0.1",
+    "expo-status-bar": "~57.0.1",
+    "react": "19.2.0",
+    "react-native": "0.87.0"
+  },
+  "devDependencies": {
+    "@types/react": "~19.2.0"
+  }
+}
