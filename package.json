@@ -1,0 +1,25 @@
+{
+  "name": "vaelen",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Vaelen — a voice-first personal assistant for Android",
+  "workspaces": [
+    "agent",
+    "cli"
+  ],
+  "scripts": {
+    "cli": "npm run cli --workspace=@vaelen/cli",
+    "typecheck": "tsc --build",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "tsx": "^4.19.0",
+    "typescript": "^5.7.0",
+    "vitest": "^2.1.0"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

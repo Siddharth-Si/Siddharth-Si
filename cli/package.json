@@ -1,0 +1,12 @@
+{
+  "name": "@vaelen/cli",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "cli": "tsx src/index.ts"
+  },
+  "dependencies": {
+    "@vaelen/agent": "*"
+  }
+}

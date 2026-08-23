@@ -1,0 +1,23 @@
+node_modules/
+dist/
+*.tsbuildinfo
+
+# Secrets — never commit an API key.
+.env
+.env.*
+!.env.example
+
+# Local assistant state written by the CLI harness (memory, notices, audit log).
+.vaelen/
+
+# Expo / React Native
+.expo/
+android/
+ios/
+*.apk
+*.aab
+
+# Editor / OS
+.DS_Store
+.idea/
+.vscode/
