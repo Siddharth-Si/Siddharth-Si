@@ -5,11 +5,9 @@
     "version": "0.1.0",
     "orientation": "portrait",
     "scheme": "vaelen",
-    "userInterfaceStyle": "automatic",
     "newArchEnabled": true,
     "android": {
       "package": "com.siddharth.vaelen",
-      "edgeToEdgeEnabled": true,
       "permissions": [
         "android.permission.RECORD_AUDIO",
         "android.permission.INTERNET"

@@ -28,7 +28,8 @@ Built in tiers, each one runnable and verified before the next starts.
 Tier 3 was brought forward ahead of Tier 2 deliberately — having something on the phone
 sooner beat having something more capable on a laptop.
 
-**To put it on your phone: [`INSTALL.md`](./INSTALL.md).**
+**To put it on your phone: [`INSTALL.md`](./INSTALL.md)** — built in the cloud by GitHub
+Actions and downloaded as an `.apk` straight to the phone. No computer needed.
 
 ## Layout
 
