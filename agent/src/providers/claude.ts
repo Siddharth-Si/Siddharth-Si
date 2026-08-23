@@ -12,7 +12,7 @@
 
 import Anthropic from "@anthropic-ai/sdk";
 
-import { ProviderError, kindFromStatus } from "../errors.js";
+import { ProviderError, kindFromStatus } from "../errors";
 import type {
   GenerateRequest,
   Provider,
@@ -20,7 +20,7 @@ import type {
   StreamEvent,
   ToolSpec,
   Turn,
-} from "../types.js";
+} from "../types";
 
 export interface ClaudeOptions {
   apiKey: string;

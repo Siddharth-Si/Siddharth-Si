@@ -11,7 +11,7 @@ import {
   MouthEnvelope,
   nextBlinkDelayMs,
   normaliseLevel,
-} from "./voiceLevel.js";
+} from "./voiceLevel";
 
 describe("normaliseLevel", () => {
   it("treats sub-zero as silence, since that's what the recogniser means by it", () => {

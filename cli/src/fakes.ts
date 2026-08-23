@@ -10,7 +10,7 @@ import { stdout } from "node:process";
 
 import type { AuditLog, Confirmer, ConfirmationRequest } from "@vaelen/agent";
 
-import type { LineSource } from "./lines.js";
+import type { LineSource } from "./lines";
 
 const RESET = "\x1b[0m";
 const DIM = "\x1b[2m";

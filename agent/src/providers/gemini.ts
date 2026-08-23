@@ -10,7 +10,7 @@
 import { GoogleGenAI, ApiError } from "@google/genai";
 import type { Content, FunctionDeclaration, Part as GeminiPart } from "@google/genai";
 
-import { ProviderError, kindFromStatus } from "../errors.js";
+import { ProviderError, kindFromStatus } from "../errors";
 import type {
   GenerateRequest,
   Provider,
@@ -18,7 +18,7 @@ import type {
   StreamEvent,
   ToolSpec,
   Turn,
-} from "../types.js";
+} from "../types";
 
 export interface GeminiOptions {
   apiKey: string;

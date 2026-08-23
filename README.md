@@ -81,9 +81,21 @@ ANTHROPIC_API_KEY=... VAELEN_PROVIDER=claude npm run cli
 ## Checks
 
 ```bash
-npm test         # 24 tests, all offline
-npm run typecheck
+npm test                 # 62 tests, all offline
+npm run typecheck        # core
+cd app && npx tsc --noEmit
+cd app && npx expo export --platform android   # runs Metro
 ```
+
+**That last one is not optional before pushing app or core changes.** `tsc`, `vitest` and
+`expo prebuild` each use a different module resolver, and none of them is Metro — the one
+that actually bundles the app. Two cloud builds died fifteen minutes into Gradle on an
+import Metro couldn't resolve while all three other checks stayed green. CI now runs it
+before the native build for the same reason.
+
+A concrete instance, worth knowing about: relative imports must **not** carry a `.js`
+extension. TypeScript maps `./types.js` onto `./types.ts`; Metro takes it literally and
+fails.
 
 The suite runs entirely against a scripted provider. That's deliberate: the default brain
 is a rate-limited free tier, and a test suite that spent real requests would make the tier

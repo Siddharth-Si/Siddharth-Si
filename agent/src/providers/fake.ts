@@ -7,8 +7,8 @@
  * free tier, so a test suite that burned real quota would be self-defeating.
  */
 
-import { ProviderError } from "../errors.js";
-import type { GenerateRequest, Provider, StreamEvent } from "../types.js";
+import { ProviderError } from "../errors";
+import type { GenerateRequest, Provider, StreamEvent } from "../types";
 
 /** One scripted model response: what it says, and what tools it asks for. */
 export interface ScriptedResponse {

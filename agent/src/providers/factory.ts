@@ -3,11 +3,11 @@
  * SDK gets loaded — everything else takes a `Provider` and doesn't care.
  */
 
-import { ProviderError } from "../errors.js";
-import type { ModelConfig } from "../config.js";
-import type { Provider } from "../types.js";
-import { ClaudeProvider } from "./claude.js";
-import { GeminiProvider } from "./gemini.js";
+import { ProviderError } from "../errors";
+import type { ModelConfig } from "../config";
+import type { Provider } from "../types";
+import { ClaudeProvider } from "./claude";
+import { GeminiProvider } from "./gemini";
 
 export interface ProviderKeys {
   gemini?: string | undefined;

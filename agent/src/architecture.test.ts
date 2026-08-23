@@ -87,8 +87,8 @@ describe("the provider seam", () => {
     // A seam with one implementation is an assumption, not an abstraction. Both exist from
     // day one specifically so the interface is proven to cover the differences before
     // anyone needs to rely on it under pressure.
-    const { GeminiProvider } = await import("./providers/gemini.js");
-    const { ClaudeProvider } = await import("./providers/claude.js");
+    const { GeminiProvider } = await import("./providers/gemini");
+    const { ClaudeProvider } = await import("./providers/claude");
 
     for (const Ctor of [GeminiProvider, ClaudeProvider]) {
       expect(typeof Ctor.prototype.generate).toBe("function");
@@ -96,8 +96,8 @@ describe("the provider seam", () => {
   });
 
   it("refuses to construct a provider without a key, rather than failing mid-conversation", async () => {
-    const { GeminiProvider } = await import("./providers/gemini.js");
-    const { ClaudeProvider } = await import("./providers/claude.js");
+    const { GeminiProvider } = await import("./providers/gemini");
+    const { ClaudeProvider } = await import("./providers/claude");
 
     expect(() => new GeminiProvider({ apiKey: "", model: "m", maxOutputTokens: 1 })).toThrow(
       /API key/i,
@@ -110,7 +110,7 @@ describe("the provider seam", () => {
 
 describe("the tool registry", () => {
   it("rejects tool names the providers would reject at request time", async () => {
-    const { ToolRegistry } = await import("./registry.js");
+    const { ToolRegistry } = await import("./registry");
 
     const tool = (name: string) => ({
       name,
@@ -128,7 +128,7 @@ describe("the tool registry", () => {
   });
 
   it("refuses duplicate registrations instead of silently shadowing", async () => {
-    const { ToolRegistry } = await import("./registry.js");
+    const { ToolRegistry } = await import("./registry");
     const tool = {
       name: "notes_search",
       description: "x",
@@ -143,7 +143,7 @@ describe("the tool registry", () => {
   });
 
   it("orders specs deterministically so the prompt prefix stays cacheable", async () => {
-    const { ToolRegistry } = await import("./registry.js");
+    const { ToolRegistry } = await import("./registry");
     const make = (name: string) => ({
       name,
       description: "x",
@@ -162,7 +162,7 @@ describe("the tool registry", () => {
 
 describe("the system prompt", () => {
   it("puts volatile content last so the cacheable prefix doesn't shift every turn", async () => {
-    const { buildSystemPrompt } = await import("./systemPrompt.js");
+    const { buildSystemPrompt } = await import("./systemPrompt");
 
     const early = buildSystemPrompt({
       name: "Vaelen",
@@ -182,7 +182,7 @@ describe("the system prompt", () => {
   });
 
   it("frames stored memory as knowledge rather than instructions", async () => {
-    const { buildSystemPrompt } = await import("./systemPrompt.js");
+    const { buildSystemPrompt } = await import("./systemPrompt");
 
     const prompt = buildSystemPrompt({
       name: "Vaelen",

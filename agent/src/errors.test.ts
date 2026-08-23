@@ -8,7 +8,7 @@
 
 import { describe, expect, it } from "vitest";
 
-import { ProviderError, kindFromStatus } from "./errors.js";
+import { ProviderError, kindFromStatus } from "./errors";
 
 describe("HTTP status classification", () => {
   it("separates a busy model from a broken connection", () => {

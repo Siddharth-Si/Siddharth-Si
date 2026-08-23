@@ -26,8 +26,8 @@ import {
   type Turn,
 } from "@vaelen/agent";
 
-import { consoleAuditLog, promptConfirmer } from "./fakes.js";
-import { LineSource } from "./lines.js";
+import { consoleAuditLog, promptConfirmer } from "./fakes";
+import { LineSource } from "./lines";
 
 const RESET = "\x1b[0m";
 const DIM = "\x1b[2m";

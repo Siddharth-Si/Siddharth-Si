@@ -7,7 +7,7 @@
  * than a rewrite.
  */
 
-import type { JsonSchema, ToolSpec } from "./types.js";
+import type { JsonSchema, ToolSpec } from "./types";
 
 export interface ToolContext {
   /** Where this call came from. Background calls can't block forever on a confirmation. */

@@ -11,10 +11,10 @@
  * confirmation gate on the way.
  */
 
-import { ProviderError } from "./errors.js";
-import type { AuditLog, Confirmer } from "./ports.js";
-import type { ToolRegistry } from "./registry.js";
-import type { Part, Provider, StopReason, ToolCallPart, ToolResultPart, Turn } from "./types.js";
+import { ProviderError } from "./errors";
+import type { AuditLog, Confirmer } from "./ports";
+import type { ToolRegistry } from "./registry";
+import type { Part, Provider, StopReason, ToolCallPart, ToolResultPart, Turn } from "./types";
 
 export interface ConfirmationPolicy {
   confirmWrites: boolean;

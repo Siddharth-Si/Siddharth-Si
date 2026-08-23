@@ -8,12 +8,12 @@
 
 import { describe, expect, it } from "vitest";
 
-import { converse, type BrainDeps, type BrainEvent } from "./brain.js";
-import { ProviderError } from "./errors.js";
-import { allowAllConfirmer, nullAuditLog, type Confirmer } from "./ports.js";
-import { FakeProvider } from "./providers/fake.js";
-import { ToolRegistry, type Tool } from "./registry.js";
-import type { Turn } from "./types.js";
+import { converse, type BrainDeps, type BrainEvent } from "./brain";
+import { ProviderError } from "./errors";
+import { allowAllConfirmer, nullAuditLog, type Confirmer } from "./ports";
+import { FakeProvider } from "./providers/fake";
+import { ToolRegistry, type Tool } from "./registry";
+import type { Turn } from "./types";
 
 function deps(overrides: Partial<BrainDeps> & { provider: FakeProvider }): BrainDeps {
   return {

@@ -6,7 +6,7 @@
 
 import { describe, expect, it } from "vitest";
 
-import { SentenceSplitter } from "./sentences.js";
+import { SentenceSplitter } from "./sentences";
 
 /** Feed text one character at a time — the worst case a real stream can produce. */
 function streamByChar(text: string): { spoken: string[]; leftover: string | null } {

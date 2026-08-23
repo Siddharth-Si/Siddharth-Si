@@ -61,6 +61,15 @@ jobs:
         working-directory: app
         run: npx tsc --noEmit
 
+      # Runs Metro — the exact bundler the Gradle build shells out to, and the one step
+      # that four earlier checks all missed. Two builds died fifteen minutes into Gradle
+      # on a module-resolution error that this catches in under a minute, because tsc,
+      # vitest and prebuild each use a *different* resolver and none of them is Metro.
+      # Cheap check first, always.
+      - name: Bundle the JavaScript
+        working-directory: app
+        run: npx expo export --platform android --output-dir /tmp/vaelen-bundle-check
+
       # Generates android/ from app.json. Not committed — it's build output, and letting
       # it drift from the config is a classic source of "works on my machine".
       - name: Generate native Android project
