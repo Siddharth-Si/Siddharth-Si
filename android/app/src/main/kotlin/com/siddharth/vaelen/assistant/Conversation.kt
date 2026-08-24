@@ -10,6 +10,7 @@ import com.siddharth.vaelen.core.Capabilities
 import com.siddharth.vaelen.core.Journal
 import com.siddharth.vaelen.core.Settings
 import com.siddharth.vaelen.hud.FaceView
+import com.siddharth.vaelen.tools.AppIndex
 import com.siddharth.vaelen.voice.Ears
 import com.siddharth.vaelen.voice.Mouth
 import com.siddharth.vaelen.voice.VoiceLevel
@@ -55,6 +56,8 @@ class Conversation(
 
     private val brain = Brain(apiKeyProvider = { settings.apiKey })
 
+    private val apps = AppIndex(context.applicationContext, capabilities)
+
     private val mouth = Mouth(
         context = context,
         onSpeakingChanged = { speaking -> main.post { speakingChanged(speaking) } },
@@ -63,6 +66,7 @@ class Conversation(
 
     private val ears = Ears(
         context = context,
+        language = { settings.recognitionLanguage },
         onLevel = { level -> main.post { heardLevel(level) } },
         onHeard = { text -> main.post { heard(text) } },
         onPartial = { text -> main.post { onTranscript(text) } },
@@ -122,6 +126,36 @@ class Conversation(
         face.state = FaceView.State.LISTENING
         startTicking()
         ears.start()
+    }
+
+    /**
+     * Start with something already said.
+     *
+     * "Vaelen, open WhatsApp" arrives as one sentence, and the words after the name are the
+     * whole request. Listening again from scratch would make you say it twice, which is
+     * exactly the friction that stops people using an assistant at all.
+     */
+    fun beginWith(spoken: String) {
+        replyComplete = false
+        handedToMouth = false
+
+        if (!ready()) return
+
+        startTicking()
+        heard(spoken)
+    }
+
+    /** The checks begin() runs, so both entry points refuse for the same reasons. */
+    private fun ready(): Boolean {
+        if (!capabilities.masterEnabled) {
+            trouble("Vaelen is switched off in settings.")
+            return false
+        }
+        if (!settings.hasApiKey) {
+            trouble("No API key yet. Add one in settings — the Brain section.")
+            return false
+        }
+        return true
     }
 
     fun stop() {
@@ -188,8 +222,44 @@ class Conversation(
                     Journal.record("reply", "failed: $failure")
                     main.post { trouble(spoken) }
                 }
+
+                override fun onCall(call: GeminiWire.Call) {
+                    main.post { run(call) }
+                }
             },
         )
+    }
+
+    /**
+     * Runs a tool the model asked for.
+     *
+     * Opening an app is not gated behind "ask before acting". That switch is for things that
+     * send, spend, delete or change a setting; launching an app you just asked for out loud
+     * by name has already been confirmed — by you saying it. Asking again would make the
+     * assistant slower than doing it yourself, which defeats the point.
+     *
+     * Whether it may open apps *at all* is a different question, and that is still the
+     * capability switch's call, checked inside AppIndex.
+     */
+    private fun run(call: GeminiWire.Call) {
+        when (call.name) {
+            GeminiWire.OPEN_APP -> {
+                val name = call.arguments["app"].orEmpty()
+                if (name.isBlank()) {
+                    trouble("I didn't catch which app you meant.")
+                    return
+                }
+                val outcome = apps.open(name)
+                val message = apps.spokenResult(outcome)
+                onTranscript(message)
+                speak(message)
+            }
+
+            else -> {
+                Journal.record("tool", "unknown tool ${call.name}")
+                trouble("I don't know how to do that yet.")
+            }
+        }
     }
 
     private fun speak(sentence: String) {

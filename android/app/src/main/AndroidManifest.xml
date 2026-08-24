@@ -38,6 +38,16 @@
         <intent>
             <action android:name="android.intent.action.TTS_SERVICE" />
         </intent>
+        <!--
+          Every app with a launcher icon. This is what "an app" means to a person, and it is
+          visible without the all-packages permission, which is a heavy thing to ask for.
+          Without it the app list is empty and every "open WhatsApp" answers "I couldn't find
+          that app" on a phone where it is plainly installed.
+        -->
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.LAUNCHER" />
+        </intent>
     </queries>
 
     <application

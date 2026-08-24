@@ -11,6 +11,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -52,6 +53,18 @@ private val TEXT = Color(0xFFE8EBF0)
 private val DIM = Color(0xFF9AA4B2)
 private val ACCENT = Color(0xFF7FD6FF)
 private val WARN = Color(0xFFF2B37A)
+
+/**
+ * Blank means the phone's own locale, which is the right default. The rest are here because
+ * the device locale is often not the accent someone actually speaks.
+ */
+private val LANGUAGES = listOf(
+    "" to "Phone default",
+    "en-IN" to "English (India)",
+    "en-GB" to "English (UK)",
+    "en-US" to "English (US)",
+    "hi-IN" to "हिन्दी",
+)
 
 /**
  * The control surface.
@@ -124,6 +137,8 @@ class MainActivity : ComponentActivity() {
         var confirm by remember { mutableStateOf(capabilities.confirmBeforeActing) }
 
         var apiKey by remember { mutableStateOf(settings.apiKey) }
+        var wake by remember { mutableStateOf(settings.wakeWordEnabled) }
+        var language by remember { mutableStateOf(settings.recognitionLanguage) }
 
         // Reading resumeTick here is what subscribes the screen to it.
         val canDrawOverlay = remember(resumeTick) { OverlayService.canDrawOverlays(this@MainActivity) }
@@ -186,6 +201,45 @@ class MainActivity : ComponentActivity() {
                 capabilities.micEnabled = it
                 if (it) requestMicrophonePermission()
             }
+            Toggle(
+                "Wake on my voice",
+                "Listen all the time and answer to \"Vaelen\", instead of waiting for a tap. " +
+                    "This keeps the microphone open, which uses noticeably more battery and " +
+                    "shows the microphone indicator constantly.",
+                wake,
+                warn = true,
+            ) {
+                wake = it
+                settings.wakeWordEnabled = it
+                if (it) requestMicrophonePermission()
+                OverlayService.refresh(this@MainActivity)
+            }
+
+            Spacer(Modifier.height(10.dp))
+            Text("What I hear you in", color = DIM, fontSize = 12.sp)
+            Spacer(Modifier.height(6.dp))
+            // No language was ever set before, so the recogniser used its own default —
+            // usually US English. Against Indian English that mishears constantly, and it is
+            // the single biggest thing anyone can change about accuracy.
+            Row(modifier = Modifier.fillMaxWidth()) {
+                for ((tag, name) in LANGUAGES) {
+                    val selected = language == tag
+                    Text(
+                        name,
+                        color = if (selected) BG else TEXT,
+                        fontSize = 12.sp,
+                        modifier = Modifier
+                            .padding(end = 6.dp)
+                            .background(if (selected) ACCENT else SURFACE)
+                            .clickable {
+                                language = tag
+                                settings.recognitionLanguage = tag
+                            }
+                            .padding(horizontal = 10.dp, vertical = 7.dp),
+                    )
+                }
+            }
+
             Toggle("Speak", "Read replies aloud.", speech) {
                 speech = it
                 capabilities.speechEnabled = it

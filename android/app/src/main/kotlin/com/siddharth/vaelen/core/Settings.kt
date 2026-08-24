@@ -25,6 +25,23 @@ class Settings(context: Context) {
     val hasApiKey: Boolean
         get() = apiKey.isNotEmpty()
 
+    /**
+     * Which language the recogniser should expect, as a BCP-47 tag.
+     *
+     * Empty means "use the phone's own locale". This was the accuracy bug: no language was
+     * ever set, so the recogniser fell back to its default — usually US English — and Indian
+     * English against a US model mishears constantly. It is a setting rather than a constant
+     * because the right answer is personal and the wrong one is very noticeable.
+     */
+    var recognitionLanguage: String
+        get() = prefs.getString(KEY_LANGUAGE, "").orEmpty()
+        set(value) = prefs.edit().putString(KEY_LANGUAGE, value.trim()).apply()
+
+    /** Listen continuously for the wake word instead of waiting for a tap. */
+    var wakeWordEnabled: Boolean
+        get() = prefs.getBoolean(KEY_WAKE, false)
+        set(value) = prefs.edit().putBoolean(KEY_WAKE, value).apply()
+
     /** Where the bubble was last left, so it stays put between sessions. */
     var bubbleX: Int
         get() = prefs.getInt(KEY_BUBBLE_X, -1)
@@ -62,6 +79,8 @@ class Settings(context: Context) {
 
     private companion object {
         const val KEY_API = "apiKey"
+        const val KEY_LANGUAGE = "recognitionLanguage"
+        const val KEY_WAKE = "wakeWord"
         const val KEY_BUBBLE_X = "bubbleX"
         const val KEY_BUBBLE_Y = "bubbleY"
         const val KEY_BUBBLE_W = "bubbleScreenWidth"

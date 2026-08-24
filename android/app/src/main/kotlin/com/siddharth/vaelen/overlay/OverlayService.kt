@@ -28,6 +28,8 @@ import com.siddharth.vaelen.assistant.Conversation
 import com.siddharth.vaelen.core.Capabilities
 import com.siddharth.vaelen.core.Settings
 import com.siddharth.vaelen.hud.FaceView
+import com.siddharth.vaelen.voice.Sentry
+import com.siddharth.vaelen.voice.WakeWord
 
 /**
  * Keeps the HUD alive on top of whatever app is in front.
@@ -50,6 +52,7 @@ class OverlayService : Service() {
     private var faceView: FaceView? = null
     private var caption: TextView? = null
     private var conversation: Conversation? = null
+    private var sentry: Sentry? = null
     private var params: WindowManager.LayoutParams? = null
     private var expanded = false
 
@@ -106,6 +109,12 @@ class OverlayService : Service() {
             ACTION_SUMMON -> {
                 showOverlay()
                 expand()
+                return START_STICKY
+            }
+            ACTION_REFRESH -> {
+                showOverlay()
+                enterForeground()
+                startSentryIfWanted()
                 return START_STICKY
             }
         }
@@ -178,6 +187,59 @@ class OverlayService : Service() {
             onTranscript = { line -> showCaption(line) },
             onIdle = { if (expanded) collapse() },
         )
+        startSentryIfWanted()
+    }
+
+    /**
+     * Continuous listening for the name, when it is switched on.
+     *
+     * Only ever runs with the microphone switch on and the permission granted — an always-on
+     * microphone is the most invasive thing this app does, so it needs every gate the
+     * one-shot path needs, and its own switch on top.
+     */
+    private fun startSentryIfWanted() {
+        val wanted = capabilities.masterEnabled &&
+            settings.wakeWordEnabled &&
+            canUseMicrophone()
+
+        if (!wanted) {
+            sentry?.stop()
+            return
+        }
+
+        val existing = sentry
+        if (existing != null) {
+            existing.start()
+            return
+        }
+
+        sentry = Sentry(
+            context = this,
+            language = { settings.recognitionLanguage },
+            onWake = { remainder -> wake(remainder) },
+        ).also { it.start() }
+    }
+
+    /** Woken by name rather than by a tap. */
+    private fun wake(remainder: String) {
+        val layout = params ?: return
+        val container = root ?: return
+
+        if (!expanded) {
+            expanded = true
+            applyExpanded(layout)
+            runCatching { windowManager.updateViewLayout(container, layout) }
+            caption?.visibility = View.VISIBLE
+        }
+        enterForeground()
+
+        // "Vaelen, open WhatsApp" arrives whole. Making someone repeat the request because
+        // the assistant only registered its own name is precisely the friction worth removing.
+        if (WakeWord.isCommand(remainder)) {
+            conversation?.beginWith(remainder)
+        } else {
+            conversation?.begin()
+        }
     }
 
     private fun showCaption(line: String) {
@@ -302,6 +364,9 @@ class OverlayService : Service() {
         applyExpanded(layout)
         runCatching { windowManager.updateViewLayout(container, layout) }
         caption?.visibility = View.VISIBLE
+        // Two recognisers competing for one microphone is a reliable way to get nothing from
+        // either, so the sentry stands down for the duration of the exchange.
+        sentry?.stop()
 
         // Re-enter the foreground with the type that is true *now*. The service usually
         // starts before Listen has ever been switched on, so it entered as specialUse — and
@@ -321,6 +386,7 @@ class OverlayService : Service() {
         conversation?.stop()
         faceView?.state = FaceView.State.IDLE
         caption?.visibility = View.GONE
+        startSentryIfWanted()
         applyCollapsed(layout, bubble)
         runCatching { windowManager.updateViewLayout(container, layout) }
     }
@@ -429,6 +495,8 @@ class OverlayService : Service() {
     }
 
     override fun onDestroy() {
+        sentry?.destroy()
+        sentry = null
         conversation?.destroy()
         conversation = null
         root?.let { view ->
@@ -453,6 +521,9 @@ class OverlayService : Service() {
         const val ACTION_STOP = "com.siddharth.vaelen.STOP_OVERLAY"
         const val ACTION_SUMMON = "com.siddharth.vaelen.SUMMON"
 
+        /** Re-read the switches. Toggling wake-word must not need a reinstall. */
+        const val ACTION_REFRESH = "com.siddharth.vaelen.REFRESH"
+
         fun canDrawOverlays(context: Context): Boolean =
             Build.VERSION.SDK_INT < Build.VERSION_CODES.M || AndroidSettings.canDrawOverlays(context)
 
@@ -462,6 +533,14 @@ class OverlayService : Service() {
                 context.startForegroundService(intent)
             } else {
                 context.startService(intent)
+            }
+        }
+
+        fun refresh(context: Context) {
+            runCatching {
+                context.startService(
+                    Intent(context, OverlayService::class.java).setAction(ACTION_REFRESH),
+                )
             }
         }
 

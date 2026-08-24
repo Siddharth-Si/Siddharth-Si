@@ -41,6 +41,52 @@ object GeminiWire {
         Failure.AUTH, Failure.QUOTA, Failure.BAD_REQUEST, Failure.UNKNOWN -> false
     }
 
+    /** A tool the model asked us to run. */
+    data class Call(val name: String, val arguments: Map<String, String>)
+
+    const val OPEN_APP = "open_app"
+
+    /**
+     * What Vaelen can actually do, declared to the model.
+     *
+     * Until this existed the model had no way to act, so "open WhatsApp" could only ever be
+     * answered with an apology. A declaration is not a promise the action is allowed — the
+     * capability switches decide that at the point of use — but the model has to know the
+     * door exists before it can try it.
+     */
+    private fun toolDeclarations(): JSONArray = JSONArray().put(
+        JSONObject().put(
+            "functionDeclarations",
+            JSONArray().put(
+                JSONObject()
+                    .put("name", OPEN_APP)
+                    .put(
+                        "description",
+                        "Open an app installed on the phone. Use whenever the user asks to " +
+                            "open, launch, start or go to an app by name.",
+                    )
+                    .put(
+                        "parameters",
+                        JSONObject()
+                            .put("type", "OBJECT")
+                            .put(
+                                "properties",
+                                JSONObject().put(
+                                    "app",
+                                    JSONObject()
+                                        .put("type", "STRING")
+                                        .put(
+                                            "description",
+                                            "The app's name as the user said it, e.g. WhatsApp.",
+                                        ),
+                                ),
+                            )
+                            .put("required", JSONArray().put("app")),
+                    ),
+            ),
+        ),
+    )
+
     fun requestBody(system: String, history: List<Turn>): String {
         val contents = JSONArray()
         for (turn in history) {
@@ -57,6 +103,7 @@ object GeminiWire {
                 JSONObject().put("parts", JSONArray().put(JSONObject().put("text", system))),
             )
             .put("contents", contents)
+            .put("tools", toolDeclarations())
             .put(
                 "generationConfig",
                 JSONObject()
@@ -94,6 +141,44 @@ object GeminiWire {
                 parts.optJSONObject(i)?.optString("text")?.let { text.append(it) }
             }
             text.toString().ifEmpty { null }
+        }.getOrNull()
+    }
+
+    /**
+     * The tool call carried by one SSE line, if any.
+     *
+     * A chunk can carry text, a function call, or neither, so this is deliberately separate
+     * from textFrom rather than folded into it — a reply that both says something and does
+     * something must not lose either half.
+     */
+    fun callFrom(line: String): Call? {
+        val trimmed = line.trim()
+        if (!trimmed.startsWith("data:")) return null
+
+        val payload = trimmed.removePrefix("data:").trim()
+        if (payload.isEmpty() || payload == "[DONE]") return null
+
+        return runCatching {
+            val parts = JSONObject(payload).optJSONArray("candidates")
+                ?.optJSONObject(0)
+                ?.optJSONObject("content")
+                ?.optJSONArray("parts")
+                ?: return null
+
+            for (i in 0 until parts.length()) {
+                val call = parts.optJSONObject(i)?.optJSONObject("functionCall") ?: continue
+                val name = call.optString("name").orEmpty()
+                if (name.isEmpty()) continue
+
+                val args = mutableMapOf<String, String>()
+                call.optJSONObject("args")?.let { json ->
+                    for (key in json.keys()) {
+                        args[key] = json.optString(key).orEmpty()
+                    }
+                }
+                return Call(name, args)
+            }
+            null
         }.getOrNull()
     }
 

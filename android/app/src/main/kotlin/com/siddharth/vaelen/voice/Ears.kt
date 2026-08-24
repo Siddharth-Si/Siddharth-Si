@@ -7,6 +7,7 @@ import android.os.Bundle
 import android.speech.RecognitionListener
 import android.speech.RecognizerIntent
 import android.speech.SpeechRecognizer
+import java.util.Locale
 import com.siddharth.vaelen.core.Journal
 
 /**
@@ -20,6 +21,8 @@ import com.siddharth.vaelen.core.Journal
  */
 class Ears(
     private val context: Context,
+    /** BCP-47 tag, or blank for the phone's own locale. */
+    private val language: () -> String = { "" },
     private val onLevel: (Float) -> Unit,
     private val onHeard: (String) -> Unit,
     private val onPartial: (String) -> Unit,
@@ -68,15 +71,36 @@ class Ears(
     private fun intent(): Intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
         putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
         putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true)
-        putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 1)
         putExtra(RecognizerIntent.EXTRA_CALLING_PACKAGE, context.packageName)
+
+        // The accuracy bug. No language was ever set, so the recogniser used its own default
+        // — usually US English — and Indian English against a US model mishears constantly.
+        val tag = language().ifBlank { Locale.getDefault().toLanguageTag() }
+        putExtra(RecognizerIntent.EXTRA_LANGUAGE, tag)
+        putExtra(RecognizerIntent.EXTRA_LANGUAGE_PREFERENCE, tag)
+        putExtra(RecognizerIntent.EXTRA_ONLY_RETURN_LANGUAGE_PREFERENCE, false)
+
+        // The on-device model is smaller and markedly worse. Prefer the network one; Android
+        // still falls back to offline by itself when there is no connection.
+        putExtra(RecognizerIntent.EXTRA_PREFER_OFFLINE, false)
+
+        // Several alternatives rather than one, so a near-miss can be reconsidered instead of
+        // being the only thing on offer.
+        putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 5)
+
+        // Stop it cutting people off mid-sentence. These are hints and not every engine
+        // honours them, but where they are honoured they are the difference between a whole
+        // request and half of one.
+        putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS, 1400L)
+        putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_POSSIBLY_COMPLETE_SILENCE_LENGTH_MILLIS, 1400L)
+        putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_MINIMUM_LENGTH_MILLIS, 1200L)
 
         // An invented name stands no chance against a general language model — it heard
         // "Hi Vaelen" as "high villain". Biasing costs nothing and needs no permission.
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             putExtra(
                 RecognizerIntent.EXTRA_BIASING_STRINGS,
-                arrayOf("Vaelen", "Siddharth"),
+                arrayOf("Vaelen", "Siddharth", "WhatsApp", "YouTube", "Gmail"),
             )
         }
     }

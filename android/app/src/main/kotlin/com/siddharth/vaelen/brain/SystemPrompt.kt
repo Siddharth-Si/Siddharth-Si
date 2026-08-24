@@ -43,10 +43,16 @@ object SystemPrompt {
         ).joinToString("\n")
 
         sections += listOf(
+            "What you can actually do right now:",
+            "- Open an app on the phone, with the open_app tool. Call it whenever Siddharth",
+            "  asks to open, launch, start or go to an app. Do not answer that you are unable",
+            "  to open apps — you are.",
+            "- When you call it, say nothing or say only what you are about to do. The phone",
+            "  reports the result itself, so a long preamble is just delay.",
+            "",
             "What you cannot do yet:",
-            "- You have no tools. You cannot actually set a reminder, read a calendar or send",
-            "  anything — that is being built. If asked, say plainly that you can't do it yet",
-            "  rather than replying as though you had.",
+            "- Reminders, calendar, notes and messages have no tools yet. If asked, say plainly",
+            "  that you can't do it yet rather than replying as though you had.",
         ).joinToString("\n")
 
         if (confirmsBeforeActing) {

@@ -28,6 +28,9 @@ class Brain(
         fun onDelta(text: String)
         fun onDone(full: String)
         fun onFailure(failure: GeminiWire.Failure, spoken: String)
+
+        /** The model wants a tool run. Whether it may is decided above this seam. */
+        fun onCall(call: GeminiWire.Call) {}
     }
 
     private val history = mutableListOf<GeminiWire.Turn>()
@@ -82,7 +85,9 @@ class Brain(
                 when (val result = stream(model, key, body, listener)) {
                     is Result.Answered -> {
                         synchronized(history) {
-                            history.add(GeminiWire.Turn(fromUser = false, text = result.text))
+                            if (result.text.isNotEmpty()) {
+                                history.add(GeminiWire.Turn(fromUser = false, text = result.text))
+                            }
                             trim()
                         }
                         listener.onDone(result.text)
@@ -148,10 +153,21 @@ class Brain(
             Journal.record("http", "$model → $status, streaming")
 
             val answer = StringBuilder()
+            var acted = false
             BufferedReader(InputStreamReader(connection.inputStream, Charsets.UTF_8)).use { reader ->
                 while (true) {
                     if (cancelled.get()) return Result.Cancelled
                     val line = reader.readLine() ?: break
+
+                    // A chunk can carry a tool call, text, or both. Checking only one of them
+                    // would drop half of a reply that does something *and* says something.
+                    GeminiWire.callFrom(line)?.let { call ->
+                        acted = true
+                        emitted = true
+                        Journal.record("tool", "model asked for ${call.name}")
+                        listener.onCall(call)
+                    }
+
                     val delta = GeminiWire.textFrom(line) ?: continue
                     emitted = true
                     answer.append(delta)
@@ -160,13 +176,19 @@ class Brain(
             }
 
             val text = answer.toString().trim()
-            if (text.isEmpty()) {
-                // A 200 that said nothing. Usually a safety block, and silence is the worst
-                // possible way to convey that.
-                Journal.record("http", "$model returned 200 with no text")
-                Result.Failed(GeminiWire.Failure.UNKNOWN, emitted = false)
-            } else {
-                Result.Answered(text)
+            when {
+                // A turn that only acted is complete. Demanding words as well would turn
+                // "open WhatsApp" — which needs no commentary — into a failure.
+                acted -> Result.Answered(text)
+
+                text.isEmpty() -> {
+                    // A 200 that said nothing and did nothing. Usually a safety block, and
+                    // silence is the worst possible way to convey that.
+                    Journal.record("http", "$model returned 200 with no text")
+                    Result.Failed(GeminiWire.Failure.UNKNOWN, emitted = false)
+                }
+
+                else -> Result.Answered(text)
             }
         } catch (e: Exception) {
             // Swallowing this was how a TLS or DNS failure became an unexplained silence.
