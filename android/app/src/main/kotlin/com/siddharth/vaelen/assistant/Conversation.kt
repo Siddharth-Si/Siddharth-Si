@@ -7,6 +7,7 @@ import com.siddharth.vaelen.brain.Brain
 import com.siddharth.vaelen.brain.GeminiWire
 import com.siddharth.vaelen.brain.SentenceSplitter
 import com.siddharth.vaelen.core.Capabilities
+import com.siddharth.vaelen.core.Journal
 import com.siddharth.vaelen.core.Settings
 import com.siddharth.vaelen.hud.FaceView
 import com.siddharth.vaelen.voice.Ears
@@ -17,13 +18,19 @@ import com.siddharth.vaelen.voice.VoiceLevel
  * The loop: listen, think, speak.
  *
  * Everything it touches is somebody else's job — the recogniser, the model, the speech
- * engine, the face — and this is the only place that knows the order they go in. Keeping it
- * out of `OverlayService` leaves that file about windows, which is quite enough for one
- * class.
+ * engine, the face — and this is the only place that knows the order they go in.
  *
- * Every callback lands back on the main thread before it reaches the face. `Brain` answers
- * on a worker thread, and touching a View from there is the kind of bug that works fine
- * until the one time it doesn't.
+ * Every callback lands back on the main thread before it reaches the face. `Brain` answers on
+ * a worker thread, and touching a View from there is the kind of bug that works fine until
+ * the one time it doesn't.
+ *
+ * **The thing this gets wrong most easily is deciding when the exchange is over.** An earlier
+ * version settled as soon as the model stopped writing while the face was still THINKING —
+ * which is exactly the state it is in when text-to-speech has been handed sentences but has
+ * not started reading them yet. Settling collapsed the window, which stopped the
+ * conversation, which cleared the speech queue: the reply arrived in full and was thrown away
+ * a moment before it could be spoken. It listened, and then said nothing. Now the reply is
+ * over only when the model has finished *and* the mouth has nothing left to say.
  */
 class Conversation(
     context: Context,
@@ -37,8 +44,14 @@ class Conversation(
     private val main = Handler(Looper.getMainLooper())
     private val splitter = SentenceSplitter()
 
-    /** The reply as it arrives, so the caption can show it building rather than appearing. */
+    /** The reply as it arrives, so the caption shows it building rather than appearing. */
     private val reply = StringBuilder()
+
+    /** The model has stopped writing. Not the same as the reply being finished. */
+    private var replyComplete = false
+
+    /** Anything at all was handed to the speech engine this turn. */
+    private var handedToMouth = false
 
     private val brain = Brain(apiKeyProvider = { settings.apiKey })
 
@@ -64,8 +77,8 @@ class Conversation(
 
     /**
      * One repeating tick drives the mouth rather than an animator per word. Words arrive
-     * around three times a second while speaking, and allocating an animator for each of
-     * them is churn in exactly the window where the phone is busiest.
+     * around three times a second while speaking, and allocating an animator for each of them
+     * is churn in exactly the window where the phone is busiest.
      */
     private val tick = object : Runnable {
         override fun run() {
@@ -73,8 +86,7 @@ class Conversation(
             val delta = if (lastTick == 0L) 16L else (now - lastTick).coerceIn(1L, 100L)
             lastTick = now
 
-            val current = VoiceLevel.smooth(face.mouthOpen, targetMouth, delta)
-            face.mouthOpen = current
+            face.mouthOpen = VoiceLevel.smooth(face.mouthOpen, targetMouth, delta)
 
             // Speaking decays towards silence between words; listening holds whatever the
             // microphone last reported, because that is already a live signal.
@@ -85,26 +97,27 @@ class Conversation(
     }
 
     fun begin() {
+        replyComplete = false
+        handedToMouth = false
+
         if (!capabilities.masterEnabled) {
             trouble("Vaelen is switched off in settings.")
             return
         }
-
         if (!settings.hasApiKey) {
             trouble("No API key yet. Add one in settings — the Brain section.")
             return
         }
-
         if (!capabilities.micEnabled) {
             trouble("My microphone is switched off. Turn on Listen in settings.")
             return
         }
-
         if (!ears.available()) {
             trouble("This phone has no speech recogniser available.")
             return
         }
 
+        Journal.record("turn", "listening")
         onTranscript("Listening…")
         face.state = FaceView.State.LISTENING
         startTicking()
@@ -112,11 +125,14 @@ class Conversation(
     }
 
     fun stop() {
+        Journal.record("turn", "stopped")
         ears.stop()
         mouth.stop()
         brain.cancel()
         splitter.reset()
-        settle()
+        replyComplete = false
+        handedToMouth = false
+        quiet()
     }
 
     fun destroy() {
@@ -131,18 +147,21 @@ class Conversation(
     }
 
     private fun heard(text: String) {
-        onTranscript("\u201c$text\u201d\n\nThinking…")
+        Journal.record("heard", Journal.brief(text))
+        onTranscript("“$text”\n\nThinking…")
         face.state = FaceView.State.THINKING
         targetMouth = 0f
         splitter.reset()
+        replyComplete = false
+        handedToMouth = false
         synchronized(reply) { reply.setLength(0) }
 
         brain.ask(
             text,
             object : Brain.Listener {
                 override fun onDelta(delta: String) {
-                    // Split on the worker thread — it is pure string work, and doing it here
-                    // keeps the main thread free while tokens are pouring in.
+                    // Split on the worker thread — pure string work, and doing it here keeps
+                    // the main thread free while tokens are pouring in.
                     val sentences = splitter.push(delta)
                     val soFar = synchronized(reply) { reply.append(delta).toString() }
                     main.post {
@@ -153,16 +172,20 @@ class Conversation(
 
                 override fun onDone(full: String) {
                     val tail = splitter.flush()
+                    Journal.record("reply", "complete, ${full.length} chars")
                     main.post {
                         onTranscript(full)
                         tail?.let { line -> speak(line) }
-                        // Nothing spoken at all means TTS will never report finishing, and
-                        // the face would sit in THINKING forever.
-                        if (face.state == FaceView.State.THINKING) settle()
+                        replyComplete = true
+                        // Only finish now if there is nothing left to say. If the mouth has
+                        // work queued, its own completion ends the turn — settling here is
+                        // what used to throw the whole reply away.
+                        if (!handedToMouth || !mouth.busy) settle()
                     }
                 }
 
                 override fun onFailure(failure: GeminiWire.Failure, spoken: String) {
+                    Journal.record("reply", "failed: $failure")
                     main.post { trouble(spoken) }
                 }
             },
@@ -170,38 +193,50 @@ class Conversation(
     }
 
     private fun speak(sentence: String) {
-        if (capabilities.speechEnabled) {
-            mouth.say(sentence)
-        } else if (face.state == FaceView.State.THINKING) {
-            // Speech is switched off, so there is nothing to wait for.
-            settle()
-        }
+        if (!capabilities.speechEnabled) return
+        handedToMouth = true
+        mouth.say(sentence)
     }
 
     private fun trouble(message: String) {
+        Journal.record("trouble", Journal.brief(message))
         onTranscript(message)
-        if (capabilities.speechEnabled) mouth.say(message) else settle()
+        replyComplete = true
+        if (capabilities.speechEnabled) {
+            handedToMouth = true
+            mouth.say(message)
+        } else {
+            settle()
+        }
     }
 
     private fun speakingChanged(speaking: Boolean) {
         if (speaking) {
             face.state = FaceView.State.SPEAKING
             startTicking()
-        } else {
-            settle()
+            return
         }
+        // The mouth has run dry. That only ends the turn if the model has also finished —
+        // otherwise it is just the gap before the next sentence arrives.
+        if (replyComplete) settle()
     }
 
     private fun pulse() {
         targetMouth = 1f
     }
 
+    /** Ends the turn and tells whoever owns the window. */
     private fun settle() {
+        quiet()
+        onIdle()
+    }
+
+    /** Puts the face back to rest without reporting it, so stop() cannot loop. */
+    private fun quiet() {
         targetMouth = 0f
         face.mouthOpen = 0f
         face.state = FaceView.State.IDLE
         stopTicking()
-        onIdle()
     }
 
     private fun startTicking() {

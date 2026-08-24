@@ -1,5 +1,6 @@
 package com.siddharth.vaelen.brain
 
+import com.siddharth.vaelen.core.Journal
 import java.io.BufferedReader
 import java.io.InputStreamReader
 import java.net.HttpURLConnection
@@ -74,6 +75,8 @@ class Brain(
             val system = SystemPrompt.build()
             val body = GeminiWire.requestBody(system, turns)
 
+            Journal.record("brain", "asking, key ${key.length} chars, ${turns.size} turns")
+
             var lastFailure = GeminiWire.Failure.UNKNOWN
             for (model in GeminiWire.MODELS) {
                 when (val result = stream(model, key, body, listener)) {
@@ -136,8 +139,13 @@ class Brain(
                 val error = connection.errorStream?.let { stream ->
                     BufferedReader(InputStreamReader(stream)).use { it.readText() }
                 } ?: ""
-                return Result.Failed(GeminiWire.classify(status, error), emitted = false)
+                val failure = GeminiWire.classify(status, error)
+                // The body carries the real reason — "API key not valid", "quota exceeded" —
+                // and without it every non-200 looks the same from the phone.
+                Journal.record("http", "$model → $status $failure: ${Journal.brief(error, 90)}")
+                return Result.Failed(failure, emitted = false)
             }
+            Journal.record("http", "$model → $status, streaming")
 
             val answer = StringBuilder()
             BufferedReader(InputStreamReader(connection.inputStream, Charsets.UTF_8)).use { reader ->
@@ -155,11 +163,14 @@ class Brain(
             if (text.isEmpty()) {
                 // A 200 that said nothing. Usually a safety block, and silence is the worst
                 // possible way to convey that.
+                Journal.record("http", "$model returned 200 with no text")
                 Result.Failed(GeminiWire.Failure.UNKNOWN, emitted = false)
             } else {
                 Result.Answered(text)
             }
         } catch (e: Exception) {
+            // Swallowing this was how a TLS or DNS failure became an unexplained silence.
+            Journal.record("http", "$model threw ${e.javaClass.simpleName}: ${Journal.brief(e.message ?: "", 70)}")
             Result.Failed(GeminiWire.Failure.NETWORK, emitted)
         } finally {
             connection?.disconnect()

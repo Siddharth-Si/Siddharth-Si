@@ -36,11 +36,13 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import android.speech.SpeechRecognizer
 import com.siddharth.vaelen.core.Capabilities
+import com.siddharth.vaelen.core.Journal
 import com.siddharth.vaelen.core.Settings
 import com.siddharth.vaelen.overlay.OverlayService
 
@@ -308,6 +310,37 @@ class MainActivity : ComponentActivity() {
                     cursorColor = ACCENT,
                 ),
             )
+
+            SectionTitle("What just happened")
+
+            // Read on resume, so the way to use it is: try it, come back here, look.
+            val log = remember(resumeTick) { Journal.lines() }
+            if (log.isEmpty()) {
+                Text(
+                    "Nothing yet. Summon Vaelen, say something, then come back here — every step it took will be listed.",
+                    color = DIM,
+                    fontSize = 12.sp,
+                )
+            } else {
+                Text(
+                    "Newest at the bottom. Screenshot this if something isn't working.",
+                    color = DIM,
+                    fontSize = 11.sp,
+                )
+                Spacer(Modifier.height(8.dp))
+                Column(modifier = Modifier.fillMaxWidth().background(SURFACE).padding(12.dp)) {
+                    for (line in log) {
+                        Text(line, color = TEXT, fontSize = 11.sp, fontFamily = FontFamily.Monospace)
+                    }
+                }
+                Spacer(Modifier.height(8.dp))
+                Button(
+                    onClick = { Journal.clear(); resumeTick++ },
+                    colors = ButtonDefaults.buttonColors(containerColor = SURFACE, contentColor = DIM),
+                ) {
+                    Text("Clear log")
+                }
+            }
 
             Spacer(Modifier.height(24.dp))
             Text(

@@ -7,6 +7,7 @@ import android.os.Bundle
 import android.speech.RecognitionListener
 import android.speech.RecognizerIntent
 import android.speech.SpeechRecognizer
+import com.siddharth.vaelen.core.Journal
 
 /**
  * Listening, using Android's own recogniser.
@@ -101,11 +102,13 @@ class Ears(
         override fun onResults(results: Bundle?) {
             listening = false
             val heard = first(results)
+            Journal.record("ears", if (heard.isNullOrBlank()) "no words" else "heard ${Journal.brief(heard, 40)}")
             if (heard.isNullOrBlank()) onFinished() else onHeard(heard)
         }
 
         override fun onError(error: Int) {
             listening = false
+            Journal.record("ears", "error $error")
             when (error) {
                 // Saying nothing is not an error worth announcing — it is just silence, and
                 // an assistant that complains every time you change your mind is exhausting.
