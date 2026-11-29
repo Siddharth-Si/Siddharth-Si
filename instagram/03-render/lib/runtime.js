@@ -38,7 +38,8 @@
     if (prefix != null || suffix != null) return str(prefix) + n + str(suffix);
     const u = str(unit).trim();
     if (!u) return n;
-    if (/^(₹|\$|€|£|rs\.?|inr)$/i.test(u)) return u + (u.length > 1 ? ' ' : '') + n;
+    const cm = u.match(/^(₹|\$|€|£|rs\.?|inr)\s*(.*)$/i);
+    if (cm) return cm[1] + (cm[1].length > 1 ? ' ' : '') + n + (cm[2] ? (/^[A-Za-z]/.test(cm[2]) ? ' ' : '') + cm[2] : '');
     if (/^[A-Za-z]{2,}/.test(u)) return n + ' ' + u;
     return n + u;
   }
@@ -130,12 +131,12 @@
       const track = el('div', 'btrack'), fill = el('div', 'bfill'), val = el('div', 'bval');
       const inside = frac > 0.62;
       val.className = 'bval' + (inside ? ' in' : '');
-      add(track, fill, val);
+      add(fill, val); add(track, fill);
       add(row, el('div', 'blabel fit', rich(labels[i] ?? '')), track);
       add(wrap, row);
       const text = (x) => withUnit(x, s.unit, d, s.prefix, s.suffix);
       const r = { fill, val, frac, v, inside, text, row };
-      r.set = (p) => { fill.style.width = (frac * 100 * p).toFixed(3) + '%'; val.textContent = text(v * p); if (!inside) val.style.left = `calc(${(frac * 100 * p).toFixed(3)}% + .45em)`; };
+      r.set = (p) => { fill.style.width = (frac * 100 * p).toFixed(3) + '%'; val.textContent = text(v * p); val.style.opacity = inside ? clamp((p * frac - 0.25) * 6) : clamp(p * 3); };
       r.set(1);
       rows.push(r);
     }
@@ -238,7 +239,8 @@
     tip(s, x, f) {
       f.classList.add('tip');
       const n = pick(s, 'number', 'n');
-      add(x, el('div', 'tipnum', esc(n != null ? String(n).padStart(2, '0') : '💡')));
+      const numeric = n != null && /^\d{1,3}$/.test(String(n).trim());
+      add(x, el('div', numeric ? 'tipnum' : 'tipnum emo emoji', esc(numeric ? String(n).trim().padStart(2, '0') : str(n) || '💡')));
       add(x, el('div', 'tiplabel', esc(str(s.label) || 'Tip')));
       add(x, el('div', 'h2 fit', rich(pick(s, 'heading', 'title') ?? '')));
       add(x, el('div', 'body', rich(pick(s, 'body', 'text', 'sub') ?? '')));
@@ -556,6 +558,13 @@
         content.style.justifyContent = 'center';
         r = { settle: 0.8, anim(lt) { [...inner.children].forEach((c, k) => rise(c, pr(lt, k * 0.15, 0.5))); } };
       } else { WARN.push(`scene ${i + 1}: unknown layout "${name}", rendered as text`); r = RL.text(s, inner, content, frame); }
+      const src = pick(s, 'source', 'sources');
+      if (src && !inner.querySelector('.note')) {
+        const se = el('div', 'note src', 'Source: ' + rich(arr(src).map(str).join('; ')));
+        inner.appendChild(se);
+        const a0 = r.anim;
+        r = { ...r, anim(lt, d) { a0(lt, d); rise(se, pr(lt, Math.min(1.2, d * 0.4), 0.5), 20); } };
+      }
       const dur = s.__dur;
       const o = { sc, content, r, start: t0, dur, name };
       t0 += dur;

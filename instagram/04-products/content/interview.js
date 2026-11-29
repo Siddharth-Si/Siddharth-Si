@@ -135,7 +135,7 @@ module.exports = {
     ['Variable / performance pay', 'What % of CTC? How is it decided (individual, company)? Paid quarterly or yearly? Historically what % was actually paid?'],
     ['Joining bonus', 'Is there a clawback if you leave within 6-12 months?'],
     ['Basic salary %', 'Affects PF, gratuity and HRA. Under the new labour codes, basic + DA is generally expected to be at least 50% of pay, which raises PF/gratuity and can lower in-hand.'],
-    ['PF', 'Is employer PF part of CTC? Is it on full basic or capped at ₹15,000?'],
+    ['PF', 'Is employer PF part of CTC? Is it on full basic or capped at the statutory wage ceiling (raised from ₹15,000 to ₹25,000 per month on 17 Sep 2026)?'],
     ['Gratuity', 'Generally payable after 5 years of continuous service; the new labour codes (in force since 21 Nov 2025) reduce this for fixed-term employees, so confirm your eligibility with HR. Is it shown inside CTC?'],
     ['Bond / service agreement', 'Duration, amount payable if you leave, whether it is pro-rated, and whether original certificates are held (ask HR to clarify; holding originals is generally discouraged).'],
     ['Notice period', 'During probation vs after confirmation (often 15-30 days vs 60-90 days). Can notice be bought out?'],

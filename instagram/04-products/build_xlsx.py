@@ -90,7 +90,7 @@ PARAMS = [  # (key, label, value, fmt)
     ("cap_80c", "Cap: old s.80C / new s.123 (incl. your PF)", 150000, INR),
     ("cap_80d", "Cap: old s.80D / new s.126 (self 25k + senior parents 50k)", 75000, INR),
     ("pf_rate", "PF contribution rate (employee = employer)", 0.12, "0%"),
-    ("pf_wage_cap", "Statutory PF wage ceiling (annual, Rs 15,000 x 12)", 180000, INR),
+    ("pf_wage_cap", "Statutory PF wage ceiling (annual, ₹25,000 x 12 since 17 Sep 2026; was ₹15,000)", 300000, INR),
     ("grat_rate", "Gratuity provision rate (of basic, if in CTC)", 0.0481, "0.00%"),
     ("hra_metro", "HRA limit - metro (% of basic)", 0.50, "0%"),
     ("hra_nonmetro", "HRA limit - non-metro (% of basic)", 0.40, "0%"),
@@ -126,6 +126,10 @@ SOURCES = [
     "https://www.zeebiz.com/personal-finance/news-income-tax-slabs-unchanged-in-budget-2026-no-extra-relief-for-taxpayers-389385",
     "BankBazaar - Income Tax Slabs and Rates for FY 2026-27 (AY 2027-28): "
     "https://investmentyogi.bankbazaar.com/tax/income-tax-slabs.html",
+    "AIR News - Govt raises EPF wage ceiling from Rs 15,000 to Rs 25,000 per month (16 Sep 2026): "
+    "https://newsonair.gov.in/govt-raises-epf-wage-ceiling-from-rs-15000-to-rs-25000-per-month/",
+    "BDO India - Alert: new EPF ceiling hiked (S.O. 5109(E), 17 Sep 2026): "
+    "https://www.bdo.in/en-gb/insights/alerts-updates/alert-new-epf-ceiling-hiked",
     "Business Today - New labour law 2025 salary calculator (50% wage rule, 25 Nov 2025): "
     "https://www.businesstoday.in/personal-finance/news/story/new-labour-law-2025-salary-calculator-how-ctc-of-rs-7-lakh-rs-10-lakh-and-rs-15-lakh-will-change-503642-2025-11-25",
     "Business Today - Section 80C becomes Section 123 from 1 April 2026 (24 Mar 2026): "
@@ -232,6 +236,7 @@ def build_rules(wb):
         "4% Health & Education cess on tax. Surcharge (income above ₹50 lakh) is NOT modelled - not relevant for most freshers.",
         "Income-tax Act, 2025 replaced the 1961 Act from 1 April 2026. Rates are unchanged, but section numbers changed, e.g. 80C -> 123, 80D -> 126, 87A -> 156, "
         "standard deduction 16(ia) -> 19 (as reported by the sources below - confirm against the official mapping table). 'Previous year' is now called 'tax year'.",
+        "EPF statutory wage ceiling raised from ₹15,000 to ₹25,000 per month by notification S.O. 5109(E) dated 17 Sep 2026 (Code on Social Security, 2020), as reported by AIR News and BDO. Many employers pay PF on full basic anyway; check your payslip.",
         "In the NEW regime, HRA exemption, 80C, 80D and professional tax deduction are not allowed; employer contribution to PF/NPS within limits remains tax-free.",
         "This is an ESTIMATE, not tax advice. Your employer's payroll and your actual ITR may differ.",
     ]
@@ -306,7 +311,7 @@ def build_calculator():
         ("city", "City type", "Metro", None, "Metro = Delhi, Mumbai, Kolkata, Chennai only (for HRA). Bengaluru, Hyderabad, Pune = Non-metro."),
         ("state", "State (for professional tax)", "Karnataka", None, "Pick from the list. Edit the PT table on the Rules sheet if needed."),
         ("emp_pf_in_ctc", "Employer PF included in CTC?", "Yes", None, "Most private companies say Yes (it is part of CTC but not paid to you monthly)."),
-        ("pf_basis", "PF calculated on", "Full basic", None, "'Capped' = 12% of ₹15,000 = ₹1,800/month. Check your offer letter."),
+        ("pf_basis", "PF calculated on", "Full basic", None, "'Capped' = 12% of the statutory ceiling (₹25,000 from 17 Sep 2026 = ₹3,000/month; was ₹15,000). Ceiling is editable on the Rules sheet."),
         ("grat_in_ctc", "Gratuity included in CTC?", "No", None, "If Yes, ~4.81% of basic is set aside (paid only after 5 years)."),
         ("inv_80c", "80C investments per year, excluding PF (₹)", 0, INR, "ELSS, PPF, life insurance premium, tuition fees etc. Your own PF is added automatically."),
         ("inv_80d", "80D health insurance premium per year (₹)", 0, INR, "Premium for self/family (+ parents). Company group insurance does not count."),
@@ -329,7 +334,7 @@ def build_calculator():
 
     for cell, opts in ((CALC["city"], '"Metro,Non-metro"'),
                        (CALC["emp_pf_in_ctc"], '"Yes,No"'),
-                       (CALC["pf_basis"], '"Full basic,Capped at 15000"'),
+                       (CALC["pf_basis"], '"Full basic,Capped at ceiling"'),
                        (CALC["grat_in_ctc"], '"Yes,No"')):
         dv = DataValidation(type="list", formula1=opts, allow_blank=False)
         ws.add_data_validation(dv)

@@ -1,8 +1,14 @@
 [
   {
+    "id": "sample-a-6lpa-inhand",
+    "kind": "reel",
+    "seconds": 21.2,
+    "notes": []
+  },
+  {
     "id": "sample-e-all-layouts",
     "kind": "carousel",
-    "seconds": 0.6,
+    "seconds": 0.7,
     "notes": []
   },
   {
@@ -12,9 +18,21 @@
     "notes": []
   },
   {
-    "id": "sample-a-6lpa-inhand",
+    "id": "sample-d-city-salary",
     "kind": "reel",
-    "seconds": 22,
+    "seconds": 26.4,
+    "notes": []
+  },
+  {
+    "id": "sample-b-hr-said-meant",
+    "kind": "reel",
+    "seconds": 25.2,
+    "notes": []
+  },
+  {
+    "id": "sample-c-quick-call",
+    "kind": "reel",
+    "seconds": 19.6,
     "notes": []
   }
 ]

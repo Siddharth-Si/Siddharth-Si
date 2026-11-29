@@ -49,7 +49,7 @@ body{font-family:"Poppins",var(--emoji),sans-serif;color:var(--white);-webkit-fo
 .bar-accent{width:3.2em;height:.32em;border-radius:1em;background:var(--lime);margin-bottom:1em}
 .kicker{display:inline-block;font-weight:700;font-size:.68em;letter-spacing:.14em;text-transform:uppercase;color:var(--bg);background:var(--lime);padding:.35em .9em;border-radius:2em;margin-bottom:1.1em}
 .tag{display:inline-block;font-weight:700;font-size:.55em;letter-spacing:.14em;text-transform:uppercase;color:var(--lime);border:.12em solid var(--lime);padding:.3em .9em;border-radius:2em}
-.note{font-size:.6em;line-height:1.45;color:var(--grey);margin-top:1.2em}
+.note{font-size:.68em;line-height:1.45;color:var(--grey);margin-top:1.2em}
 .center{text-align:center}
 
 /* cover */
@@ -88,8 +88,8 @@ body{font-family:"Poppins",var(--emoji),sans-serif;color:var(--white);-webkit-fo
 .btrack{position:relative;height:1.55em;background:rgba(255,255,255,.06);border-radius:.4em}
 .bfill{position:absolute;left:0;top:0;bottom:0;border-radius:.4em;background:#7C83C9;min-width:.3em}
 .brow.hi .bfill{background:var(--lime)}
-.bval{position:absolute;top:50%;transform:translateY(-50%);font-weight:700;font-size:.78em;white-space:nowrap;color:#fff}
-.bval.in{color:var(--bg);right:.5em}
+.bval{position:absolute;top:50%;left:calc(100% + .5em);transform:translateY(-50%);font-weight:700;font-size:.78em;white-space:nowrap;color:#fff}
+.bval.in{color:var(--bg);left:auto;right:.55em}
 .brow.hi .blabel{color:var(--lime)}
 
 /* pie */
@@ -168,3 +168,14 @@ body{font-family:"Poppins",var(--emoji),sans-serif;color:var(--white);-webkit-fo
 .pov-e{font-size:6.5em;line-height:1;text-align:center;margin-top:.35em}
 .follow{font-weight:600;font-size:.8em;color:var(--grey);margin-top:1.2em}
 .follow b{color:#fff}
+
+/* reel size bumps (phone readability; auto-fit still shrinks if needed) */
+.reel .chat{font-size:1.18em}
+.reel .vs-text{font-size:1.4em}
+.reel .vs-label{font-size:.75em}
+.reel .line .tx{font-size:1.1em}
+.reel .bars{font-size:1.15em}
+.reel .note{font-size:.72em}
+.reel .legend{font-size:1.15em}
+.tipnum.emo{color:inherit;-webkit-text-stroke:0;font-size:3.6em;line-height:1.1;font-weight:400}
+.note.src{text-align:center}

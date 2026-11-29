@@ -31,7 +31,7 @@ def slab(income, slabs):
 def reference(ctc, basic_pct=0.50, hra_pct=0.50, rent=0, metro=True, state="Karnataka",
               emp_pf_in_ctc=True, pf_full=True, grat=False, inv80c=0, inv80d=0):
     basic = ctc * basic_pct
-    pf_wage = basic if pf_full else min(basic, 180000)
+    pf_wage = basic if pf_full else min(basic, 300000)
     er_pf = 0.12 * pf_wage if emp_pf_in_ctc else 0
     gratuity = 0.0481 * basic if grat else 0
     gross = ctc - er_pf - gratuity
@@ -73,7 +73,7 @@ CASES = [
     ("₹18L", dict(ctc=1800000, rent=30000, metro=True, state="Maharashtra", inv80c=100000, inv80d=25000),
      {"ctc": 1800000, "rent": 30000, "city": "Metro", "state": "Maharashtra", "inv_80c": 100000, "inv_80d": 25000}),
     ("₹14L capped PF, Delhi", dict(ctc=1400000, rent=0, state="Delhi", pf_full=False),
-     {"ctc": 1400000, "rent": 0, "state": "Delhi", "pf_basis": "Capped at 15000"}),
+     {"ctc": 1400000, "rent": 0, "state": "Delhi", "pf_basis": "Capped at ceiling"}),
 ]
 
 
