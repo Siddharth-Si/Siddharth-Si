@@ -1,0 +1,20 @@
+[
+  {
+    "id": "sample-e-all-layouts",
+    "kind": "carousel",
+    "seconds": 0.6,
+    "notes": []
+  },
+  {
+    "id": "sample-f-humor-carousel",
+    "kind": "carousel",
+    "seconds": 0.4,
+    "notes": []
+  },
+  {
+    "id": "sample-a-6lpa-inhand",
+    "kind": "reel",
+    "seconds": 22,
+    "notes": []
+  }
+]

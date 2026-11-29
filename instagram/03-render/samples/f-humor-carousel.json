@@ -1,0 +1,13 @@
+{
+  "id": "sample-f-humor-carousel",
+  "kind": "carousel",
+  "theme": "humor",
+  "slides": [
+    { "layout": "cover", "heading": "Fresher life in *5 slides* 😭", "sub": "Tag the friend who's living slide 3" },
+    { "layout": "meme", "top": "When the offer letter says ₹6 LPA", "bottom": "And the bank shows ₹46k", "emoji": "🧐" },
+    { "layout": "chat", "title": "Team Lead", "messages": [{ "from": "them", "name": "Team Lead", "text": "Can you stay a bit late today?", "time": "6:55 PM" }, { "from": "me", "text": "Sure, how late?", "time": "6:55 PM" }, { "from": "them", "name": "Team Lead", "text": "Just till the client wakes up in the US 🙂", "time": "6:56 PM" }, { "from": "me", "text": "💀💀💀", "time": "6:56 PM" }] },
+    { "layout": "chat", "title": "College Gang 🎓", "status": "Riya, Arjun, Kabir", "messages": [{ "from": "them", "name": "Riya", "text": "Trip in December?? 🏖️", "time": "11:02 PM" }, { "from": "them", "name": "Arjun", "text": "I'm in!!", "time": "11:02 PM" }, { "from": "me", "text": "Let me check my leave balance", "time": "11:05 PM" }, { "from": "them", "name": "Kabir", "text": "bro you joined last week 😂", "time": "11:05 PM" }] },
+    { "layout": "meme", "top": "Me after paying rent, EMI and Swiggy", "bottom": "Financially independent (conditions apply)", "emoji": "🫠" },
+    { "layout": "cta", "heading": "Follow for fresher survival tips that *actually help*", "keyword": "SURVIVE" }
+  ]
+}

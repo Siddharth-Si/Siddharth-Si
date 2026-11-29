@@ -1,0 +1,17 @@
+{
+  "id": "sample-e-all-layouts",
+  "kind": "carousel",
+  "theme": "value",
+  "slides": [
+    { "layout": "cover", "heading": "Your first salary: *where does it actually go?*", "sub": "A 2-minute guide for freshers starting their first job" },
+    { "layout": "list", "heading": "Before your first payslip, know these", "bullets": ["CTC is not your in-hand salary", "PF is your money, just locked for later", "Check if your tax regime is old or new", "Variable pay is not guaranteed"] },
+    { "layout": "tip", "number": 1, "heading": "Pay yourself first", "body": "Set up an auto-transfer of 20% to savings on salary day, before you spend anything. What you don't see, you don't spend." },
+    { "layout": "vs", "heading": "Same ₹45k, two habits", "left": { "label": "❌ Spend first", "text": "Save whatever is left. Usually ₹0 by the 25th." }, "right": { "label": "✅ Save first", "text": "₹9k goes into savings on day 1. Live on the rest." } },
+    { "layout": "bars", "heading": "₹5,000/month at 12% p.a.", "labels": ["1 year", "3 years", "5 years", "10 years"], "values": [64000, 217000, 412000, 1162000], "unit": "₹", "highlight_index": 3, "source": "Illustrative compound-interest maths; returns not guaranteed" },
+    { "layout": "pie", "heading": "A simple 50/30/20 split", "labels": ["Needs", "Wants", "Savings"], "values": [50, 30, 20] },
+    { "layout": "table", "heading": "CTC vs in-hand (illustrative)", "rows": [["CTC", "Monthly gross", "In-hand*"], ["₹4 LPA", "₹33,333", "≈ ₹30,700"], ["₹6 LPA", "₹50,000", "≈ ₹46,400"], ["₹8 LPA", "₹66,667", "≈ ₹62,100"], ["₹12 LPA", "₹1,00,000", "≈ ₹93,400"]], "source": "*Illustrative: basic = 50% of gross, 12% PF, ₹200 PT, ₹400 insurance, new regime (₹0 TDS). Not tax advice." },
+    { "layout": "chat", "title": "Mom", "messages": [{ "from": "them", "name": "Mom", "text": "Salary aaya? 😊", "time": "9:01 AM" }, { "from": "me", "text": "Haan! ₹46,400 🎉", "time": "9:02 AM" }, { "from": "them", "name": "Mom", "text": "Good. Ab SIP shuru karo.", "time": "9:02 AM" }] },
+    { "layout": "meme", "top": "Me on salary day", "bottom": "Me on the 25th", "emoji": "🤑➡️🥲" },
+    { "layout": "cta", "heading": "Want the free *first-salary* budget sheet?", "body": "We'll DM you the template we use.", "keyword": "BUDGET" }
+  ]
+}

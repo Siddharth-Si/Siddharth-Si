@@ -1,0 +1,20 @@
+{
+  "id": "fsc-001-carousel",
+  "date": "2026-12-01",
+  "post_time_ist": "19:00",
+  "kind": "carousel",
+  "theme": "budgeting",
+  "title": "The 50/30/20 rule for your first salary",
+  "caption": "Your first salary just landed. Here's where every rupee should go 👇\n\nSave this so you don't blow it all in week one.\n\nComment GUIDE and I'll DM you the free budget sheet.",
+  "hashtags": ["#firstsalary", "#personalfinance", "#moneytips", "budgeting"],
+  "alt_text": "Carousel explaining the 50/30/20 budgeting rule for a first salary in India",
+  "cta_keyword": "GUIDE",
+  "audio_mood": "upbeat",
+  "trial_reel": false,
+  "slides": [
+    {"headline": "Your first salary just landed"},
+    {"headline": "50% for needs: rent, food, travel"},
+    {"headline": "30% for wants: guilt-free spending"},
+    {"headline": "20% for savings: start a SIP on day 1"}
+  ]
+}

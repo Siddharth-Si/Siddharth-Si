@@ -1,0 +1,19 @@
+{
+  "id": "fsc-002-reel",
+  "date": "2026-12-02",
+  "post_time_ist": "12:30",
+  "kind": "reel",
+  "theme": "investing",
+  "title": "Start a SIP with Rs 500",
+  "caption": "You don't need lakhs to start investing.\nRs 500 a month is enough.\n\nComment SIP for my 3-step starter guide.",
+  "hashtags": ["#sip", "#mutualfunds", "#firstjob"],
+  "alt_text": "Reel showing how to start a Rs 500 monthly SIP",
+  "cta_keyword": "SIP",
+  "audio_mood": "energetic",
+  "trial_reel": true,
+  "scenes": [
+    {"onscreen_text": "You don't need lakhs to invest"},
+    {"onscreen_text": "Pick one index fund"},
+    {"onscreen_text": "Automate Rs 500 on salary day"}
+  ]
+}

@@ -1,0 +1,8 @@
+{
+  "_comment": "Product links per CTA keyword (uppercase). Replace the placeholders. A DM is NEVER sent while its link still contains REPLACE_ME; the health report flags it instead.",
+  "default": "https://REPLACE_ME.example/first-salary-club",
+  "GUIDE": "https://REPLACE_ME.example/guide",
+  "BUDGET": "https://REPLACE_ME.example/budget-sheet",
+  "SIP": "https://REPLACE_ME.example/sip-starter",
+  "TAX": "https://REPLACE_ME.example/tax-checklist"
+}

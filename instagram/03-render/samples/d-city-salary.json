@@ -1,0 +1,12 @@
+{
+  "id": "sample-d-city-salary",
+  "kind": "reel",
+  "theme": "value",
+  "scenes": [
+    { "layout": "hook", "text": "Same degree. *Different city.* Different salary? 🏙️", "duration_s": 2.5 },
+    { "layout": "bars", "heading": "Fresher salary by city (LPA)", "labels": ["Bengaluru", "Hyderabad", "Pune", "Gurugram", "Chennai", "Kolkata"], "values": [6.5, 6.0, 5.6, 5.8, 5.2, 4.3], "unit": "LPA", "highlight_index": 0, "note": "Illustrative sample data, not a survey.", "duration_s": 5 },
+    { "layout": "pie", "heading": "Where a ₹40k in-hand goes", "labels": ["Rent", "Food", "Travel", "Savings", "Fun"], "values": [14000, 8000, 4000, 8000, 6000], "note": "Illustrative sample data", "duration_s": 4.5 },
+    { "layout": "text", "text": "Higher pay ≠ higher savings", "sub": "Rent in metros can eat 30–40% of in-hand.", "duration_s": 3 },
+    { "layout": "cta", "text": "Want the city-wise *rent vs salary* sheet?", "keyword": "CITY", "duration_s": 3 }
+  ]
+}

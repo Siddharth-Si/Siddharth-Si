@@ -1,0 +1,13 @@
+{
+  "id": "sample-b-hr-said-meant",
+  "kind": "reel",
+  "theme": "humor",
+  "scenes": [
+    { "layout": "hook", "text": "HR said vs *HR meant* 💀", "duration_s": 2 },
+    { "layout": "vs", "left": { "label": "HR said", "text": "We're like a family here 🤗" }, "right": { "label": "HR meant", "text": "You'll reply to messages on Sunday too" }, "duration_s": 3.5 },
+    { "layout": "vs", "left": { "label": "HR said", "text": "Competitive salary" }, "right": { "label": "HR meant", "text": "We've seen what your friends got. It's less 🙂" }, "duration_s": 3.5 },
+    { "layout": "vs", "left": { "label": "HR said", "text": "Fast-paced environment" }, "right": { "label": "HR meant", "text": "3 people quit last month. You're all 3 now" }, "duration_s": 3.5 },
+    { "layout": "pov", "text": "You read the offer letter *properly* this time", "emoji": "🧐", "duration_s": 2.5 },
+    { "layout": "cta", "text": "Tag the friend who believed *\"family\"*", "keyword": "HR", "duration_s": 2.5 }
+  ]
+}

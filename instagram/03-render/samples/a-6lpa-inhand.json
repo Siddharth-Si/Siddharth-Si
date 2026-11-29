@@ -1,0 +1,12 @@
+{
+  "id": "sample-a-6lpa-inhand",
+  "kind": "reel",
+  "theme": "value",
+  "scenes": [
+    { "layout": "hook", "text": "₹6 LPA offer. Guess the *in-hand* 👇", "duration_s": 2.5 },
+    { "layout": "counter", "label": "Monthly CTC on paper", "from": 0, "to": 50000, "prefix": "₹", "suffix": "/mo", "sub": "₹6,00,000 ÷ 12", "duration_s": 3 },
+    { "layout": "lines", "heading": "What gets deducted", "items": ["PF (12% of ₹25k basic): −₹3,000", "Professional tax: −₹200", "Group insurance: −₹400", "TDS: ₹0 (new-regime rebate)"], "duration_s": 4.5 },
+    { "layout": "counter", "label": "Actual in-hand", "from": 50000, "to": 46400, "prefix": "≈ ₹", "suffix": "/mo", "illustrative": true, "note": "Assumes fixed pay only, ₹25k basic, no variable/bonus. Your payslip will differ.", "duration_s": 3.5 },
+    { "layout": "cta", "text": "Want the *exact* in-hand for your offer?", "keyword": "SALARY", "duration_s": 3 }
+  ]
+}

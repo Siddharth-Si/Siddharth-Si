@@ -1,0 +1,16 @@
+{
+  "id": "sample-c-quick-call",
+  "kind": "reel",
+  "theme": "humor",
+  "scenes": [
+    { "layout": "hook", "text": "It's 6:58 PM. Laptop is *half closed.* 😌", "duration_s": 2.2 },
+    { "layout": "chat", "title": "Manager", "status": "online", "day": "Today", "messages": [
+      { "from": "them", "name": "Manager", "text": "Hey, quick call?", "time": "6:58 PM" },
+      { "from": "me", "text": "Sure 🙂", "time": "6:58 PM" },
+      { "from": "them", "name": "Manager", "text": "Just 5 mins, need a small favour", "time": "6:59 PM" },
+      { "from": "me", "text": "(it was not 5 mins)", "time": "8:42 PM" }
+    ], "duration_s": 7 },
+    { "layout": "pov", "text": "\"Quick call\" is never quick", "emoji": "📞", "duration_s": 2.5 },
+    { "layout": "cta", "text": "Save this for your *first job* survival kit", "keyword": "BOUNDARIES", "duration_s": 2.5 }
+  ]
+}

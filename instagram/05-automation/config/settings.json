@@ -1,0 +1,101 @@
+{
+  "_comment": "Non-secret settings. Secrets live in environment variables (see .env.example). API versions are pinned here on purpose; bump them deliberately after reading the changelogs.",
+  "api_versions": {
+    "graph": "v26.0",
+    "threads": "v1.0",
+    "_verified": "2026-11-29: Graph API v26.0 released 2026-07-29 (v25.0 2026-02-18). Threads API is served at graph.threads.net/v1.0."
+  },
+  "endpoints": {
+    "graph": "https://graph.facebook.com",
+    "rupload": "https://rupload.facebook.com/video-upload",
+    "threads": "https://graph.threads.net",
+    "bluesky_pds": "https://bsky.social",
+    "telegram": "https://api.telegram.org"
+  },
+  "paths": {
+    "content_dir": "../02-content",
+    "posts_subdir": "posts",
+    "render_dir": "../03-render/out",
+    "links_file": "config/links.json",
+    "state_file": "state/state.json",
+    "local_secrets_file": "state/secrets.local.json"
+  },
+  "timezone": "Asia/Kolkata",
+  "schedule": {
+    "max_lateness_hours": 48,
+    "max_attempts_per_platform": 3
+  },
+  "platforms": {
+    "default": ["ig", "fb", "threads", "bsky", "tg"]
+  },
+  "media_host": {
+    "kind": "github_raw",
+    "_kinds": "github_raw -> https://raw.githubusercontent.com/<owner>/<repo>/<branch>/<path_prefix>/<id>/<file>; base_url -> <base_url>/<id>/<file>. The repo/site MUST be public. Env vars MEDIA_HOST_KIND, MEDIA_GITHUB_OWNER, MEDIA_GITHUB_REPO, MEDIA_GITHUB_BRANCH, MEDIA_PATH_PREFIX, MEDIA_BASE_URL override these.",
+    "github_owner": "",
+    "github_repo": "",
+    "github_branch": "main",
+    "path_prefix": "media",
+    "base_url": "",
+    "verify_public_before_publish": true
+  },
+  "instagram": {
+    "is_ai_generated": true,
+    "send_alt_text": true,
+    "share_reels_to_feed": true,
+    "trial_reels": {
+      "enabled": true,
+      "graduation_strategy": "SS_PERFORMANCE"
+    },
+    "audio": {
+      "_comment": "Instagram Audio API (Facebook Login only, launched June 2026). Field names below are unverified; keep disabled until confirmed against the Audio API docs. Any failure falls back to no audio.",
+      "enabled": false,
+      "search_path": "{ig_user_id}/audio_search",
+      "search_query_param": "q",
+      "container_param": "audio_configuration",
+      "mood_queries": {
+        "upbeat": "upbeat motivational",
+        "calm": "calm lofi",
+        "emotional": "emotional piano",
+        "energetic": "energetic hip hop",
+        "inspiring": "inspiring cinematic"
+      }
+    },
+    "poll": {
+      "image_interval_s": 3,
+      "image_max_tries": 20,
+      "video_interval_s": 15,
+      "video_max_tries": 40
+    }
+  },
+  "threads": {
+    "max_chars": 500,
+    "use_carousel": true,
+    "poll_interval_s": 5,
+    "poll_max_tries": 24
+  },
+  "bluesky": {
+    "max_graphemes": 300,
+    "max_images": 4,
+    "max_image_bytes": 976560
+  },
+  "telegram": {
+    "caption_max": 1024
+  },
+  "comments": {
+    "max_replies_per_run": 20,
+    "max_dms_per_run": 20,
+    "media_lookback": 12,
+    "media_max_age_days": 30,
+    "private_reply_window_days": 7,
+    "delay_between_actions_s": 3,
+    "own_username_skip": true,
+    "spam_words": ["free followers", "dm me for promo", "check my profile", "crypto", "bitcoin", "forex", "onlyfans", "giveaway winner", "earn $", "earn rs", "whatsapp me", "telegram me"],
+    "abuse_words": ["idiot", "stupid", "scam", "fraud", "chutiya", "bhenchod", "madarchod", "fuck", "bitch"],
+    "max_mentions": 3
+  },
+  "health": {
+    "token_warn_days": 10,
+    "stale_post_hours": 36,
+    "failure_lookback_hours": 48
+  }
+}
