@@ -241,7 +241,8 @@
       const n = pick(s, 'number', 'n');
       const numeric = n != null && /^\d{1,3}$/.test(String(n).trim());
       add(x, el('div', numeric ? 'tipnum' : 'tipnum emo emoji', esc(numeric ? String(n).trim().padStart(2, '0') : str(n) || '💡')));
-      add(x, el('div', 'tiplabel', esc(str(s.label) || 'Tip')));
+      const tl = s.label != null ? str(s.label) : THEME === 'humor' ? '' : 'Tip';
+      if (tl) add(x, el('div', 'tiplabel', esc(tl)));
       add(x, el('div', 'h2 fit', rich(pick(s, 'heading', 'title') ?? '')));
       add(x, el('div', 'body', rich(pick(s, 'body', 'text', 'sub') ?? '')));
     },
@@ -527,7 +528,7 @@
       else { WARN.push(`slide ${i + 1}: unknown layout "${name}", rendered as cover`); CL.cover(s, inner, f); }
       const foot = el('div', 'foot');
       const src = pick(s, 'source', 'sources');
-      if (src) add(foot, el('div', 'source', 'Source: ' + rich(arr(src).map(str).join('; '))));
+      if (src) add(foot, el('div', 'source', 'Source: ' + rich(arr(src).map(str).join('; ').replace(/^\s*sources?\s*:\s*/i, ''))));
       if (i === 0 && N > 1) add(foot, el('div', 'swipe', 'swipe →'));
       f.appendChild(foot);
       document.body.appendChild(f);
@@ -560,7 +561,7 @@
       } else { WARN.push(`scene ${i + 1}: unknown layout "${name}", rendered as text`); r = RL.text(s, inner, content, frame); }
       const src = pick(s, 'source', 'sources');
       if (src && !inner.querySelector('.note')) {
-        const se = el('div', 'note src', 'Source: ' + rich(arr(src).map(str).join('; ')));
+        const se = el('div', 'note src', 'Source: ' + rich(arr(src).map(str).join('; ').replace(/^\s*sources?\s*:\s*/i, '')));
         inner.appendChild(se);
         const a0 = r.anim;
         r = { ...r, anim(lt, d) { a0(lt, d); rise(se, pr(lt, Math.min(1.2, d * 0.4), 0.5), 20); } };

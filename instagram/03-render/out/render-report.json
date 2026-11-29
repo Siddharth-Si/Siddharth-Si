@@ -2,13 +2,31 @@
   {
     "id": "sample-a-6lpa-inhand",
     "kind": "reel",
-    "seconds": 21.2,
+    "seconds": 23.6,
+    "notes": []
+  },
+  {
+    "id": "sample-b-hr-said-meant",
+    "kind": "reel",
+    "seconds": 24.4,
+    "notes": []
+  },
+  {
+    "id": "sample-c-quick-call",
+    "kind": "reel",
+    "seconds": 19.4,
+    "notes": []
+  },
+  {
+    "id": "sample-d-city-salary",
+    "kind": "reel",
+    "seconds": 25.2,
     "notes": []
   },
   {
     "id": "sample-e-all-layouts",
     "kind": "carousel",
-    "seconds": 0.7,
+    "seconds": 0.6,
     "notes": []
   },
   {
@@ -18,21 +36,171 @@
     "notes": []
   },
   {
-    "id": "sample-d-city-salary",
-    "kind": "reel",
-    "seconds": 26.4,
+    "id": "d01-carousel",
+    "kind": "carousel",
+    "seconds": 0.4,
     "notes": []
   },
   {
-    "id": "sample-b-hr-said-meant",
+    "id": "d01-reel",
     "kind": "reel",
-    "seconds": 25.2,
+    "seconds": 21.9,
     "notes": []
   },
   {
-    "id": "sample-c-quick-call",
+    "id": "d02-carousel",
+    "kind": "carousel",
+    "seconds": 0.5,
+    "notes": []
+  },
+  {
+    "id": "d02-reel",
     "kind": "reel",
-    "seconds": 19.6,
+    "seconds": 21.6,
+    "notes": []
+  },
+  {
+    "id": "d03-carousel",
+    "kind": "carousel",
+    "seconds": 0.4,
+    "notes": []
+  },
+  {
+    "id": "d03-reel",
+    "kind": "reel",
+    "seconds": 20.5,
+    "notes": []
+  },
+  {
+    "id": "d04-carousel",
+    "kind": "carousel",
+    "seconds": 0.4,
+    "notes": []
+  },
+  {
+    "id": "d04-reel",
+    "kind": "reel",
+    "seconds": 25.6,
+    "notes": []
+  },
+  {
+    "id": "d05-carousel",
+    "kind": "carousel",
+    "seconds": 0.5,
+    "notes": []
+  },
+  {
+    "id": "d05-reel",
+    "kind": "reel",
+    "seconds": 25.8,
+    "notes": []
+  },
+  {
+    "id": "d06-carousel",
+    "kind": "carousel",
+    "seconds": 0.4,
+    "notes": []
+  },
+  {
+    "id": "d06-reel",
+    "kind": "reel",
+    "seconds": 22.7,
+    "notes": []
+  },
+  {
+    "id": "d07-carousel",
+    "kind": "carousel",
+    "seconds": 0.4,
+    "notes": []
+  },
+  {
+    "id": "d07-reel",
+    "kind": "reel",
+    "seconds": 21.7,
+    "notes": []
+  },
+  {
+    "id": "d08-carousel",
+    "kind": "carousel",
+    "seconds": 0.5,
+    "notes": []
+  },
+  {
+    "id": "d08-reel",
+    "kind": "reel",
+    "seconds": 21.3,
+    "notes": []
+  },
+  {
+    "id": "d09-carousel",
+    "kind": "carousel",
+    "seconds": 0.4,
+    "notes": []
+  },
+  {
+    "id": "d09-reel",
+    "kind": "reel",
+    "seconds": 24,
+    "notes": []
+  },
+  {
+    "id": "d10-carousel",
+    "kind": "carousel",
+    "seconds": 0.4,
+    "notes": []
+  },
+  {
+    "id": "d10-reel",
+    "kind": "reel",
+    "seconds": 22,
+    "notes": []
+  },
+  {
+    "id": "d11-carousel",
+    "kind": "carousel",
+    "seconds": 0.4,
+    "notes": []
+  },
+  {
+    "id": "d11-reel",
+    "kind": "reel",
+    "seconds": 21.5,
+    "notes": []
+  },
+  {
+    "id": "d12-carousel",
+    "kind": "carousel",
+    "seconds": 0.4,
+    "notes": []
+  },
+  {
+    "id": "d12-reel",
+    "kind": "reel",
+    "seconds": 22.5,
+    "notes": []
+  },
+  {
+    "id": "d13-carousel",
+    "kind": "carousel",
+    "seconds": 0.4,
+    "notes": []
+  },
+  {
+    "id": "d13-reel",
+    "kind": "reel",
+    "seconds": 23.5,
+    "notes": []
+  },
+  {
+    "id": "d14-carousel",
+    "kind": "carousel",
+    "seconds": 0.3,
+    "notes": []
+  },
+  {
+    "id": "d14-reel",
+    "kind": "reel",
+    "seconds": 22.3,
     "notes": []
   }
 ]
