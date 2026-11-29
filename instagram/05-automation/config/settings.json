@@ -26,7 +26,13 @@
     "max_attempts_per_platform": 3
   },
   "platforms": {
-    "default": ["ig", "fb", "threads", "bsky", "tg"]
+    "default": [
+      "ig",
+      "fb",
+      "threads",
+      "bsky",
+      "tg"
+    ]
   },
   "media_host": {
     "kind": "github_raw",
@@ -89,8 +95,44 @@
     "private_reply_window_days": 7,
     "delay_between_actions_s": 3,
     "own_username_skip": true,
-    "spam_words": ["free followers", "dm me for promo", "check my profile", "crypto", "bitcoin", "forex", "onlyfans", "giveaway winner", "earn $", "earn rs", "whatsapp me", "telegram me"],
-    "abuse_words": ["idiot", "stupid", "scam", "fraud", "chutiya", "bhenchod", "madarchod", "fuck", "bitch"],
+    "spam_words": [
+      "free followers",
+      "follow for follow",
+      "f4f",
+      "dm for collab",
+      "dm me for promo",
+      "dm for promotion",
+      "check my page",
+      "check my profile",
+      "link in bio",
+      "crypto",
+      "bitcoin",
+      "forex",
+      "trading signals",
+      "earn ₹",
+      "earn rs",
+      "earn $",
+      "daily income",
+      "loan offer",
+      "betting",
+      "otp",
+      "bank details",
+      "onlyfans",
+      "giveaway winner",
+      "whatsapp me",
+      "telegram me"
+    ],
+    "abuse_words": [
+      "idiot",
+      "stupid",
+      "scam",
+      "fraud",
+      "chutiya",
+      "bhenchod",
+      "madarchod",
+      "fuck",
+      "bitch"
+    ],
     "max_mentions": 3
   },
   "health": {

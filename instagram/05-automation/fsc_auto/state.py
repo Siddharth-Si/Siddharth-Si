@@ -21,7 +21,7 @@ def _empty() -> dict:
         "version": 1,
         "posts": {},          # post_id -> platform -> {status, ids..., attempts, last_error, at}
         "media_index": {},    # ig media id -> post_id
-        "comments": {"replied": {}, "dm_sent": {}, "dm_pending": {}, "dm_skipped": {}, "skipped": {}, "rotation": 0, "used_per_media": {}},
+        "comments": {"replied": {}, "dm_sent": {}, "dm_pending": {}, "dm_skipped": {}, "skipped": {}, "rotation": {}, "used_per_media": {}},
         "tokens": {},         # name -> {expires_at, checked_at, refreshed_at, valid}
         "last_success": {},   # platform -> iso
         "failures": [],       # [{at, platform, post_id, command, error}]
@@ -61,7 +61,7 @@ class State:
     def is_done(self, post_id: str, platform: str) -> bool:
         return self.data["posts"].get(post_id, {}).get(platform, {}).get("status") in ("published", "skipped_manual")
 
-    def mark(self, post_id: str, platform: str, status: str, **fields) -> dict:
+    def mark(self, post_id: str, platform: str, status: str, /, **fields) -> dict:
         e = self.post_entry(post_id, platform)
         e.update(fields)
         e["status"] = status

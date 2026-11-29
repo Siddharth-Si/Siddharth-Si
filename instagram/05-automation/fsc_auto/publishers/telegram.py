@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import contextlib
 import json
+import mimetypes
 
 from ..specs import truncate
 from .base import Publisher
@@ -33,7 +34,7 @@ class TelegramPublisher(Publisher):
                 items, files = [], {}
                 for i, img in enumerate(media.images[:10]):
                     key = f"p{i}"
-                    files[key] = (img.name, stack.enter_context(open(img, "rb")), "image/jpeg")
+                    files[key] = (img.name, stack.enter_context(open(img, "rb")), mimetypes.guess_type(img.name)[0] or "image/jpeg")
                     item = {"type": "photo", "media": f"attach://{key}"}
                     if i == 0:
                         item["caption"] = cap

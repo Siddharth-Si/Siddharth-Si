@@ -1,4 +1,6 @@
 {
-  "GUIDE": "Hey! Here's the free First Salary budget sheet you asked for: {LINK}",
-  "SIP": "Hi! Here's the 3-step SIP starter guide: {LINK}"
+  "_note": "fixture mirroring 02-content/dm-messages.json",
+  "GUIDE": {"resource": "budget sheet", "message": "Hey {NAME}! Here's the free First Salary budget sheet: {LINK}"},
+  "SIP": "Hi! Here's the 3-step SIP starter guide: {LINK}",
+  "_fallback": {"message": "ignored"}
 }

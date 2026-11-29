@@ -35,31 +35,70 @@ def match_keyword(text: str, keywords: list[str], preferred: str | None = None) 
     return None
 
 
-def load_reply_templates(path: Path) -> list[str]:
-    if not path.exists():
-        return []
-    data = json.loads(path.read_text())
-    if isinstance(data, list):
-        items = data
-    elif isinstance(data, dict):
-        items = []
-        for key in ("replies", "templates", "generic", "general", "default", "positive"):
-            v = data.get(key)
-            if isinstance(v, list):
-                items += v
-        if not items:
-            for v in data.values():
-                if isinstance(v, list):
-                    items += v
-    else:
-        items = []
+def _texts(items) -> list[str]:
     out = []
-    for it in items:
-        if isinstance(it, str):
+    for it in items or []:
+        if isinstance(it, str) and it.strip():
             out.append(it)
         elif isinstance(it, dict) and isinstance(it.get("text"), str):
             out.append(it["text"])
-    return [t for t in out if t.strip()]
+    return out
+
+
+def load_reply_templates(path: Path) -> dict[str, list[str]]:
+    """-> {group: [templates]}. Supports a plain list, {"replies": [...]}, or the grouped
+    format {"groups": {"praise": {"templates": [...]}, ...}}. Groups with no templates
+    (e.g. spam) are dropped: we never reply to those."""
+    if not path.exists():
+        return {}
+    data = json.loads(path.read_text())
+    if isinstance(data, list):
+        return {"default": _texts(data)}
+    groups: dict[str, list[str]] = {}
+    if isinstance(data, dict) and isinstance(data.get("groups"), dict):
+        for g, v in data["groups"].items():
+            items = v.get("templates") if isinstance(v, dict) else v
+            t = _texts(items if isinstance(items, list) else [])
+            if t:
+                groups[g] = t
+        return groups
+    if isinstance(data, dict):
+        for k, v in data.items():
+            if k.startswith("_"):
+                continue
+            if isinstance(v, list):
+                t = _texts(v)
+            elif isinstance(v, dict) and isinstance(v.get("templates"), list):
+                t = _texts(v["templates"])
+            else:
+                continue
+            if t:
+                groups["default" if k in ("replies", "templates", "generic", "general") else k] = t
+    return groups
+
+
+_DISAGREE = ("wrong", "incorrect", "not true", "fake", "disagree", "galat", "misleading", "not correct", "nonsense",
+             "doesn't work", "does not work", "bakwas")
+_QUESTION_START = ("how", "what", "why", "can", "should", "is", "does", "do", "which", "when", "where", "kya", "kaise")
+
+
+def classify_comment(text: str, keyword_handled: bool, available: dict) -> str | None:
+    """Pick a reply group: keyword_request (only once the DM is actually sent) >
+    question > disagreement > praise > default."""
+    t = (text or "").strip().casefold()
+    tokens = normalize(text)
+    order = []
+    if keyword_handled:
+        order.append("keyword_request")
+    if t.endswith("?") or (tokens and tokens[0] in _QUESTION_START):
+        order.append("question")
+    if any(w in t for w in _DISAGREE):
+        order.append("disagreement")
+    order += ["praise", "default"]
+    for g in order:
+        if available.get(g):
+            return g
+    return next((g for g in available if g not in ("keyword_request", "question", "disagreement")), None)
 
 
 def load_dm_messages(path: Path) -> dict[str, str]:
@@ -117,10 +156,11 @@ def is_spam_or_abuse(text: str, spam_words: list[str], abuse_words: list[str], m
         return "link"
     if t.count("@") > max_mentions:
         return "mentions"
-    for w in spam_words:
-        if w.casefold() in t:
-            return "spam"
     tokens = set(normalize(text))
+    for w in spam_words:
+        wc = w.casefold()
+        if (wc.isalnum() and wc in tokens) or (not wc.isalnum() and wc in t):
+            return "spam"
     for w in abuse_words:
         wt = normalize(w)
         if (len(wt) == 1 and wt[0] in tokens) or (len(wt) > 1 and w.casefold() in t):

@@ -1,8 +1,14 @@
 {
-  "replies": [
-    "Thank you {username}! Glad this helped 🙌",
-    "{username} so happy you found this useful! Save it for salary day 💸",
-    "Appreciate you {username}! More first-salary tips coming this week.",
-    "{username} 🙏 Share it with a friend who just got their first job!"
-  ]
+  "_meta": {"usage": "fixture mirroring 02-content/comment-replies.json"},
+  "groups": {
+    "keyword_request": {"templates": ["Sent to your DMs, {NAME}! 📩", "Done ✅ The {KEYWORD} link is in your inbox, {NAME}."]},
+    "question": {"templates": ["Great question {NAME}! We'll cover it in a post soon.", "Good one {NAME} 🙌 Check the last slide of {TOPIC}."]},
+    "praise": {"templates": [
+      "Thank you {NAME}! Glad this helped 🙌",
+      "{NAME} so happy you found this useful! Save it for salary day 💸",
+      "Appreciate you {NAME}! More first-salary tips coming this week.",
+      "🙏 Share it with a friend who just got their first job, {NAME}!"
+    ]},
+    "spam": {"action": "ignore", "templates": []}
+  }
 }

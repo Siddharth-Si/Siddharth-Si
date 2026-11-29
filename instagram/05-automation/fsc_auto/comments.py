@@ -12,8 +12,8 @@ from datetime import datetime, timedelta, timezone
 
 from .context import Ctx
 from .http import ApiError, redact
-from .keywords import (is_spam_or_abuse, link_for, load_dm_messages, load_links, load_reply_templates,
-                       match_keyword)
+from .keywords import (classify_comment, is_spam_or_abuse, link_for, load_dm_messages, load_links,
+                       load_reply_templates, match_keyword)
 from .specs import load_posts
 from .state import utcnow_iso
 
@@ -43,6 +43,7 @@ class CommentBot:
         self.links = load_links(s.links_file)
         posts, _ = load_posts(s.posts_dir)
         self.cta_by_post = {p.id: (p.spec.get("cta_keyword") or "").upper() or None for p in posts}
+        self.title_by_post = {p.id: p.spec.get("title", "") for p in posts}
         self.c = ctx.state.data["comments"]
         self.report = {"replied": 0, "dms": 0, "skipped": 0, "errors": [], "notes": []}
 
@@ -51,17 +52,25 @@ class CommentBot:
                                      headers={"Authorization": f"Bearer {self.token}"}, **kw)
 
     # ---------- template rotation ----------
-    def pick_template(self, media_id: str, username: str) -> str | None:
-        if not self.templates:
+    def pick_template(self, media_id: str, group: str, fill: dict) -> str | None:
+        """Rotate through the group's templates; a template is never reused on the same post."""
+        templates = self.templates.get(group) or []
+        if not templates:
             return None
+        rot = self.c["rotation"] if isinstance(self.c["rotation"], dict) else {}
+        self.c["rotation"] = rot
         used = set(self.c["used_per_media"].get(media_id, []))
-        n = len(self.templates)
+        n = len(templates)
         for i in range(n):
-            idx = (self.c["rotation"] + i) % n
-            if idx not in used:
-                self.c["rotation"] = (idx + 1) % n
-                self.c["used_per_media"].setdefault(media_id, []).append(idx)
-                return self.templates[idx].replace("{username}", username or "").replace("@ ", "").strip()
+            idx = (rot.get(group, 0) + i) % n
+            key = f"{group}:{idx}"
+            if key not in used:
+                rot[group] = (idx + 1) % n
+                self.c["used_per_media"].setdefault(media_id, []).append(key)
+                text = templates[idx]
+                for k, v in fill.items():
+                    text = text.replace("{" + k + "}", v)
+                return " ".join(text.split(" ")).strip()
         return None  # every template already used on this post -> stay silent rather than duplicate
 
     # ---------- main ----------
@@ -123,7 +132,7 @@ class CommentBot:
                     return self.report
                 try:
                     self.handle(c, m["id"], kw if need_dm else None, need_reply, user, now, window,
-                                max_replies, max_dms, delay)
+                                max_replies, max_dms, delay, kw, self.title_by_post.get(post_id, ""))
                 except ApiError as e:
                     self.report["errors"].append(f"comment {cid}: {redact(str(e))}")
                     if e.is_rate_limit:
@@ -133,7 +142,8 @@ class CommentBot:
         st.save()
         return self.report
 
-    def handle(self, c, media_id, kw, need_reply, user, now, window, max_replies, max_dms, delay):
+    def handle(self, c, media_id, kw, need_reply, user, now, window, max_replies, max_dms, delay,
+               matched_kw=None, topic=""):
         st = self.ctx.state
         cid = c["id"]
         # 1) private reply (DM) - at most once per comment, within the window
@@ -146,7 +156,8 @@ class CommentBot:
             elif not link:
                 self.report["errors"].append(f"no real link configured for {kw} in config/links.json; DM not sent")
             else:
-                text = self.dms[kw].replace("{LINK}", link).replace("{link}", link)
+                text = (self.dms[kw].replace("{LINK}", link).replace("{link}", link)
+                        .replace("{NAME}", user or "there").replace("{KEYWORD}", kw))
                 self.c["dm_pending"][cid] = utcnow_iso()
                 st.save()  # park first: a crash after the send can never cause a second DM
                 self.api("POST", f"{self.ig_id}/messages",
@@ -158,7 +169,10 @@ class CommentBot:
                 self.ctx.sleep(delay)
         # 2) public reply
         if need_reply and self.report["replied"] < max_replies:
-            msg = self.pick_template(media_id, f"@{user}" if user else "")
+            group = classify_comment(c.get("text", ""), cid in self.c["dm_sent"], self.templates)
+            fill = {"NAME": user or "friend", "username": f"@{user}" if user else "", "KEYWORD": matched_kw or "",
+                    "TOPIC": topic or "this"}
+            msg = self.pick_template(media_id, group, fill) if group else None
             if msg:
                 self.c["replied"][cid] = utcnow_iso()
                 st.save()
