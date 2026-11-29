@@ -1,0 +1,97 @@
+{
+  "id": "d06-carousel",
+  "date": "2026-12-06",
+  "post_time_ist": "13:00",
+  "kind": "carousel",
+  "theme": "value",
+  "title": "Where your 12% PF actually goes",
+  "caption": "Where does your 12% PF actually go? 🏦\n\nPF is 12% of your basic (+DA), and your employer adds 12% too. But the employer's share is split: part goes to your pension (EPS), only the rest goes to your PF account.\n\nBig 2026 update: the EPF wage ceiling went up from ₹15,000 to ₹25,000/month from 17 Sep 2026. So the pension share can now be up to ₹2,083/month.\n\nExample (basic ₹25,000/month): you ₹3,000 + employer ₹917 into EPF, and ₹2,083 into EPS.\n\nPro tip: switching jobs? Transfer your PF using your UAN, don't withdraw it. Early withdrawal can be taxable and kills compounding.\n\n💬 Comment SALARY for our free calculator (shows PF too).\n📤 Send this to the batchmate who thinks PF is a 'cut'.\n\nSource: epfindia.gov.in. Rules depend on your employer's PF structure.",
+  "hashtags": [
+    "#epf",
+    "#providentfund",
+    "#salaryindia",
+    "#freshers",
+    "#personalfinanceindia",
+    "#firstjob",
+    "#firstsalaryclub"
+  ],
+  "alt_text": "Carousel explaining how employee and employer PF contributions are split between EPF and EPS, with the new ₹25,000 wage ceiling.",
+  "cta_keyword": "SALARY",
+  "audio_mood": "chill",
+  "trial_reel": false,
+  "slides": [
+    {
+      "layout": "cover",
+      "heading": "Where your 12% PF actually goes",
+      "sub": "Spoiler: not all of it goes to PF"
+    },
+    {
+      "layout": "table",
+      "heading": "Basic ₹25,000/month",
+      "rows": [
+        [
+          "Contribution",
+          "Goes to",
+          "₹/month"
+        ],
+        [
+          "You: 12%",
+          "EPF",
+          "3,000"
+        ],
+        [
+          "Employer: 3.67%",
+          "EPF",
+          "917"
+        ],
+        [
+          "Employer: 8.33%",
+          "EPS (pension)",
+          "2,083"
+        ],
+        [
+          "Total into EPF",
+          "",
+          "3,917"
+        ]
+      ],
+      "source": "Source: epfindia.gov.in · EPF wage ceiling ₹25,000 (S.O. 5109(E), 17 Sep 2026)"
+    },
+    {
+      "layout": "pie",
+      "heading": "Employer's 12% split",
+      "labels": [
+        "EPS pension (8.33%)",
+        "EPF (3.67%)"
+      ],
+      "values": [
+        2083,
+        917
+      ],
+      "source": "Source: epfindia.gov.in · EPF wage ceiling ₹25,000 (S.O. 5109(E), 17 Sep 2026)"
+    },
+    {
+      "layout": "tip",
+      "number": "🆕",
+      "heading": "Wage ceiling now ₹25,000",
+      "body": "Raised from ₹15,000 (unchanged since 2014) from 17 Sep 2026. EPS share capped at 8.33% of ₹25,000 ≈ ₹2,083.",
+      "source": "Source: epfindia.gov.in · EPF wage ceiling ₹25,000 (S.O. 5109(E), 17 Sep 2026)"
+    },
+    {
+      "layout": "list",
+      "heading": "PF facts freshers miss",
+      "bullets": [
+        "Activate your UAN + add a nominee",
+        "Interest is credited yearly (rate set by EPFO)",
+        "Switch job → transfer, don't withdraw",
+        "Exit before 5 yrs → withdrawal may be taxed"
+      ]
+    },
+    {
+      "layout": "cta",
+      "heading": "PF is your money",
+      "body": "Comment SALARY for the free calculator that shows PF too",
+      "keyword": "SALARY"
+    }
+  ]
+}

@@ -1,0 +1,89 @@
+{
+  "id": "d01-reel",
+  "date": "2026-12-01",
+  "post_time_ist": "19:30",
+  "kind": "reel",
+  "theme": "humor",
+  "title": "HR said vs HR meant",
+  "caption": "HR said vs what HR meant 🫠\n\nOffer stage is a different language. We translated it for you.\n\nWhich line has HR actually said to you? Comment the number 👇\n\n📤 Send this to the batchmate still waiting for that 'we'll get back in 2 days' mail.\n(All dialogues are fictional. Your HR is lovely. Probably.)",
+  "hashtags": [
+    "#officehumor",
+    "#corporatelife",
+    "#fresherlife",
+    "#relatable",
+    "#officememes",
+    "#firstjob",
+    "#firstsalaryclub"
+  ],
+  "alt_text": "Reel comparing what HR says during hiring with a funny translation of what it means.",
+  "cta_keyword": null,
+  "audio_mood": "funny",
+  "trial_reel": false,
+  "scenes": [
+    {
+      "layout": "hook",
+      "duration_s": 2.0,
+      "text": "HR said vs what HR meant 🫠"
+    },
+    {
+      "layout": "vs",
+      "duration_s": 2.4,
+      "left": {
+        "label": "HR said",
+        "text": "We're like a family"
+      },
+      "right": {
+        "label": "HR meant",
+        "text": "We'll call you on Sunday and feel bad about it"
+      }
+    },
+    {
+      "layout": "vs",
+      "duration_s": 2.4,
+      "left": {
+        "label": "HR said",
+        "text": "Competitive salary"
+      },
+      "right": {
+        "label": "HR meant",
+        "text": "Competitive with last year's fresher. From 2019."
+      }
+    },
+    {
+      "layout": "vs",
+      "duration_s": 2.4,
+      "left": {
+        "label": "HR said",
+        "text": "Flexible working hours"
+      },
+      "right": {
+        "label": "HR meant",
+        "text": "Flexible start time. End time = when manager logs off."
+      }
+    },
+    {
+      "layout": "vs",
+      "duration_s": 2.4,
+      "left": {
+        "label": "HR said",
+        "text": "Variable pay up to 20%"
+      },
+      "right": {
+        "label": "HR meant",
+        "text": "'Up to' is doing all the heavy lifting"
+      }
+    },
+    {
+      "layout": "pov",
+      "duration_s": 2.6,
+      "text": "'We'll get back to you in 2 days' = see you in 3–4 business months",
+      "emoji": "📅"
+    },
+    {
+      "layout": "cta",
+      "duration_s": 2.0,
+      "text": "Send this to your batchmate still waiting for an offer 📤",
+      "keyword": null
+    }
+  ]
+}

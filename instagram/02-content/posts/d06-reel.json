@@ -1,0 +1,89 @@
+{
+  "id": "d06-reel",
+  "date": "2026-12-06",
+  "post_time_ist": "19:30",
+  "kind": "reel",
+  "theme": "humor",
+  "title": "Monday standup, translated",
+  "caption": "Monday standup, translated 🎙️\n\nEvery team has a 'small blocker' that is actually the entire project.\n\nComment the line you said today (no judgement, okay maybe a little).\n\n📤 Send this to your standup buddy, the one who also unmutes only to say 'nothing from my side'.",
+  "hashtags": [
+    "#officehumor",
+    "#corporatelife",
+    "#fresherlife",
+    "#relatable",
+    "#officememes",
+    "#firstjob",
+    "#firstsalaryclub"
+  ],
+  "alt_text": "Reel translating common standup meeting phrases into what they really mean.",
+  "cta_keyword": null,
+  "audio_mood": "funny",
+  "trial_reel": true,
+  "scenes": [
+    {
+      "layout": "hook",
+      "duration_s": 1.8,
+      "text": "Monday standup, translated 🎙️"
+    },
+    {
+      "layout": "vs",
+      "duration_s": 2.4,
+      "left": {
+        "label": "Said",
+        "text": "Working on it"
+      },
+      "right": {
+        "label": "Meant",
+        "text": "Opened the ticket. Opened YouTube."
+      }
+    },
+    {
+      "layout": "vs",
+      "duration_s": 2.4,
+      "left": {
+        "label": "Said",
+        "text": "Small blocker"
+      },
+      "right": {
+        "label": "Meant",
+        "text": "I have no idea what this code does"
+      }
+    },
+    {
+      "layout": "vs",
+      "duration_s": 2.4,
+      "left": {
+        "label": "Said",
+        "text": "Almost done"
+      },
+      "right": {
+        "label": "Meant",
+        "text": "I've written the commit message"
+      }
+    },
+    {
+      "layout": "vs",
+      "duration_s": 2.4,
+      "left": {
+        "label": "Said",
+        "text": "Let's sync offline"
+      },
+      "right": {
+        "label": "Meant",
+        "text": "We will never speak of this again"
+      }
+    },
+    {
+      "layout": "pov",
+      "duration_s": 2.6,
+      "text": "You, unmuting just to say 'nothing from my side' like it's a TED talk",
+      "emoji": "🎤"
+    },
+    {
+      "layout": "cta",
+      "duration_s": 2.0,
+      "text": "Send this to your standup buddy 📤",
+      "keyword": null
+    }
+  ]
+}

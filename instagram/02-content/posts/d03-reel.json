@@ -1,0 +1,72 @@
+{
+  "id": "d03-reel",
+  "date": "2026-12-03",
+  "post_time_ist": "19:30",
+  "kind": "reel",
+  "theme": "humor",
+  "title": "First salary credited: the family chat",
+  "caption": "POV: your first salary just got credited and you told mummy first ❤️📱\n\nEvery Indian family has a 'Mamaji' in the group. Tag yours (or don't, for safety).\n\n📤 Send this to the batchmate whose salary SMS is already in the family group.\n(Fictional chat. Real trauma.)",
+  "hashtags": [
+    "#officehumor",
+    "#corporatelife",
+    "#fresherlife",
+    "#relatable",
+    "#officememes",
+    "#firstjob",
+    "#firstsalaryclub"
+  ],
+  "alt_text": "Reel of a fictional chat between a fresher and their mother right after the first salary is credited.",
+  "cta_keyword": null,
+  "audio_mood": "funny",
+  "trial_reel": false,
+  "scenes": [
+    {
+      "layout": "hook",
+      "duration_s": 2.0,
+      "text": "First salary credited. Told mummy first."
+    },
+    {
+      "layout": "chat",
+      "duration_s": 10.0,
+      "title": "Mummy ❤️",
+      "messages": [
+        {
+          "from": "me",
+          "name": "Me",
+          "text": "Salary credited!! 🥳"
+        },
+        {
+          "from": "them",
+          "name": "Mummy",
+          "text": "So proud of you beta ❤️"
+        },
+        {
+          "from": "them",
+          "name": "Mummy",
+          "text": "Send the SMS screenshot. Papa wants to post it in the family group."
+        },
+        {
+          "from": "me",
+          "name": "Me",
+          "text": "Mumma NO 😭 it shows the amount"
+        },
+        {
+          "from": "them",
+          "name": "Mummy",
+          "text": "Too late. Papa already posted."
+        },
+        {
+          "from": "them",
+          "name": "Mummy",
+          "text": "Mamaji replied: 'Only?' 🙂"
+        }
+      ]
+    },
+    {
+      "layout": "cta",
+      "duration_s": 2.5,
+      "text": "Send this to the batchmate whose SMS is in the family group 📤",
+      "keyword": null
+    }
+  ]
+}

@@ -1,0 +1,119 @@
+{
+  "id": "d01-carousel",
+  "date": "2026-12-01",
+  "post_time_ist": "13:00",
+  "kind": "carousel",
+  "theme": "value",
+  "title": "6 LPA is not ₹50,000 a month",
+  "caption": "6 LPA ≠ ₹50,000 a month. Here's what actually hits your account 👇\n\nCTC = Cost to Company. Not cost to your bank account.\n\nOn a 6 LPA offer (basic = 50% of CTC, employer PF + gratuity inside CTC, new regime), your in-hand is roughly ₹42,600/month, not ₹50k. Employer PF, your own PF, gratuity and professional tax all quietly take a bite. The good news: at this salary your income tax is ₹0 under the new regime.\n\nEvery company structures CTC differently, so ask HR for the full breakup before you sign.\n\n💬 Comment SALARY and we'll DM you our free CTC → in-hand calculator.\n📤 Send this to the batchmate who already planned an iPhone EMI on '50k a month'.\n\nNumbers are approximate. Source: incometax.gov.in, epfindia.gov.in (Tax Year 2026-27).",
+  "hashtags": [
+    "#firstsalary",
+    "#salaryindia",
+    "#ctc",
+    "#incometax",
+    "#freshers",
+    "#personalfinanceindia",
+    "#firstjob",
+    "#firstsalaryclub"
+  ],
+  "alt_text": "Carousel explaining why a 6 LPA CTC gives about ₹42,600 in-hand per month, with a table of deductions and a bar chart.",
+  "cta_keyword": "SALARY",
+  "audio_mood": "upbeat",
+  "trial_reel": false,
+  "slides": [
+    {
+      "layout": "cover",
+      "heading": "6 LPA ≠ ₹50,000/month",
+      "sub": "What actually hits your account ↓"
+    },
+    {
+      "layout": "vs",
+      "heading": "The fresher maths",
+      "left": {
+        "label": "❌ What you think",
+        "text": "6,00,000 ÷ 12 = ₹50,000 in my account"
+      },
+      "right": {
+        "label": "✅ What happens",
+        "text": "≈ ₹42,600 in-hand. CTC ≠ salary."
+      }
+    },
+    {
+      "layout": "table",
+      "heading": "Where ₹50,000/month goes",
+      "rows": [
+        [
+          "Item",
+          "Per month"
+        ],
+        [
+          "CTC ÷ 12",
+          "₹50,000"
+        ],
+        [
+          "Employer PF (12% of basic)",
+          "− ₹3,000"
+        ],
+        [
+          "Gratuity (4.81% of basic)",
+          "− ₹1,200"
+        ],
+        [
+          "Your PF (12% of basic)",
+          "− ₹3,000"
+        ],
+        [
+          "Prof. tax + TDS",
+          "− ₹200 + ₹0"
+        ]
+      ],
+      "source": "≈ Approx. Assumes basic = 50% of CTC, employer PF (12%) + gratuity (4.81%) inside CTC, new regime, PT ₹200/mo"
+    },
+    {
+      "layout": "bars",
+      "heading": "₹50,000 CTC → ≈ ₹42,600 in-hand",
+      "labels": [
+        "CTC/12",
+        "Employer PF",
+        "Gratuity",
+        "Your PF",
+        "Prof. tax",
+        "In-hand"
+      ],
+      "values": [
+        50000,
+        3000,
+        1200,
+        3000,
+        200,
+        42600
+      ],
+      "unit": "₹/month",
+      "highlight_index": 5,
+      "source": "≈ Approx. Assumes basic = 50% of CTC, employer PF (12%) + gratuity (4.81%) inside CTC, new regime, PT ₹200/mo"
+    },
+    {
+      "layout": "list",
+      "heading": "Inside CTC, but not in your account",
+      "bullets": [
+        "Employer PF: yours, but locked till retirement/switch",
+        "Gratuity: paid only after ~5 years",
+        "Variable pay: 'up to' is doing heavy lifting",
+        "Insurance premium the company pays"
+      ]
+    },
+    {
+      "layout": "tip",
+      "number": "💡",
+      "heading": "Good news: tax = ₹0",
+      "body": "Taxable ≈ ₹5.5L − ₹75,000 standard deduction < ₹12L → full rebate under the new regime.",
+      "source": "Source: incometax.gov.in · Income-tax Act 2025, Budget 2026 (slabs unchanged) · Tax Year 2026-27"
+    },
+    {
+      "layout": "cta",
+      "heading": "Know your real in-hand",
+      "body": "Comment SALARY for our free CTC → in-hand calculator",
+      "keyword": "SALARY"
+    }
+  ]
+}

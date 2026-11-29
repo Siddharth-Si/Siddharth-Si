@@ -1,0 +1,73 @@
+{
+  "_meta": {
+    "brand": "First Salary Club (@firstsalary.club)",
+    "usage": "Comment bot picks a group by classifying the comment, then picks a random template from that group (never the same template twice in a row on one post). Placeholders: {NAME} = commenter handle without @, {KEYWORD} = matched keyword, {TOPIC} = post title. Max 1 public reply per comment. Never reply to spam. Never give personal tax/legal advice in replies; point to the free resource or a CA for specific cases.",
+    "priority": ["spam", "keyword_request", "question", "disagreement", "praise"],
+    "total_templates": 30
+  },
+  "groups": {
+    "keyword_request": {
+      "match_hint": "Comment contains SALARY, RESUME, INTERVIEW or BUDGET (any case, may include emoji). Also trigger the private reply from dm-messages.json.",
+      "templates": [
+        "Sent to your DMs, {NAME}! 📩 Check your message requests if you don't see it.",
+        "Done ✅ The {KEYWORD} link is in your inbox, {NAME}.",
+        "Check your DMs {NAME} 👀 Your {KEYWORD} goodie is waiting.",
+        "On its way! 🚀 If it isn't in your DMs, look in 'Requests'.",
+        "Sent! Share it with one batchmate who needs it too 📤",
+        "Inbox check, {NAME} 📬 Hope it helps!",
+        "Delivered 🙌 Let us know if the link doesn't open."
+      ]
+    },
+    "question": {
+      "match_hint": "Comment ends with '?' or starts with how/what/why/can/should/is/does, and no keyword.",
+      "templates": [
+        "Great question, {NAME}! It depends a lot on your salary structure. Comment SALARY and we'll DM you a calculator that works it out 🙌",
+        "Good one! We're adding this to our next post's list 📝 Follow so you don't miss it.",
+        "Short answer: check your offer letter's CTC breakup first. The details there decide it. Want us to make a full post on this?",
+        "Love this question 🙌 Rules differ by company and state, so cross-check with HR/payroll for your exact case.",
+        "For your specific case, a CA is the safest bet. For the general rule, our carousel above has it, swipe to slide 3 👆",
+        "Asked by a lot of you! Part 2 coming soon 👀",
+        "Easy way to find out: ask HR for your salary breakup and compare it with the calculator (comment SALARY) 💡",
+        "Hmm, good point {NAME}. Drop a bit more detail (role/city) and the community might help too 👇"
+      ]
+    },
+    "disagreement": {
+      "match_hint": "Comment says wrong/incorrect/not true/fake/disagree, or argues a number, or negative sentiment without abuse.",
+      "templates": [
+        "Fair point, {NAME}! Our example uses the assumptions on the slide (basic = 50% of CTC etc.). Your company's structure can change the number 🙏",
+        "Thanks for flagging! We double-check with official sources (incometax.gov.in, epfindia.gov.in). Can you share which part looks off? We'll re-check.",
+        "Totally possible it's different at your company. Structures vary a lot, which is exactly why we say 'approx' 😊",
+        "Appreciate the pushback 🙌 Both views can be right depending on salary and deductions. Running both regimes in a calculator settles it.",
+        "Haha fair, not every office is like this. Yours sounds like a good one, hold on to it 😄",
+        "Good catch if so! We'll verify and update the caption. Thanks for keeping us honest 🙏",
+        "We hear you, {NAME}. This is a general guide, not advice for every case. A CA can confirm your exact situation."
+      ]
+    },
+    "praise": {
+      "match_hint": "Positive sentiment, emojis like 😂🔥❤️💯, 'so true', 'relatable', 'helpful', tags of friends.",
+      "templates": [
+        "Glad it helped, {NAME}! 🙌 Save it for salary day.",
+        "😂😂 Send it to the batchmate who needs to see this.",
+        "This comment made our day ❤️ Thanks {NAME}!",
+        "Too real, right? 😭 Tag your partner in crime.",
+        "Thank you! 🙏 More like this every day at 1 PM and 7:30 PM.",
+        "Haha we've all been there 🫠 Welcome to the club!",
+        "Appreciate it, {NAME}! What topic should we do next? 👇",
+        "🔥 Means a lot. Follow @firstsalary.club for Part 2!"
+      ]
+    },
+    "spam": {
+      "action": "ignore",
+      "also": "hide comment if the platform API allows; never reply, never DM",
+      "match_hint": [
+        "links or 'link in bio' from other accounts",
+        "'DM for collab/promotion', 'check my page', 'follow for follow'",
+        "crypto, forex, trading signals, 'earn ₹X daily', loan/betting offers",
+        "requests for OTP, bank details, or money",
+        "abusive, hateful or sexual content",
+        "repeated identical comments from one account"
+      ],
+      "templates": []
+    }
+  }
+}

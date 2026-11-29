@@ -1,0 +1,105 @@
+{
+  "id": "d12-carousel",
+  "date": "2026-12-12",
+  "post_time_ist": "13:00",
+  "kind": "carousel",
+  "theme": "humor",
+  "title": "Corporate dictionary for freshers",
+  "caption": "The corporate dictionary they don't give you in induction 📖\n\n'Quick call' has never once been quick.\n\nAdd one we missed in the comments, best one gets pinned 📌\n\n📤 Send this to the fresher in your team who replied 'okay' to 'let's take this offline'.",
+  "hashtags": [
+    "#officehumor",
+    "#corporatelife",
+    "#fresherlife",
+    "#relatable",
+    "#officememes",
+    "#firstjob",
+    "#firstsalaryclub"
+  ],
+  "alt_text": "Carousel with two tables translating common corporate phrases into what they actually mean.",
+  "cta_keyword": null,
+  "audio_mood": "funny",
+  "trial_reel": false,
+  "slides": [
+    {
+      "layout": "cover",
+      "heading": "Corporate dictionary for freshers",
+      "sub": "Not taught in induction 📖"
+    },
+    {
+      "layout": "table",
+      "heading": "Meetings",
+      "rows": [
+        [
+          "They say",
+          "They mean"
+        ],
+        [
+          "Quick call",
+          "45 minutes, camera on"
+        ],
+        [
+          "Let's take this offline",
+          "Not in front of the client"
+        ],
+        [
+          "Let's circle back",
+          "Never"
+        ],
+        [
+          "Any questions?",
+          "Please have no questions"
+        ]
+      ]
+    },
+    {
+      "layout": "table",
+      "heading": "Emails & chat",
+      "rows": [
+        [
+          "They say",
+          "They mean"
+        ],
+        [
+          "Per my last email",
+          "Please read, I'm begging"
+        ],
+        [
+          "Ping me",
+          "I will forget, remind me 3 times"
+        ],
+        [
+          "EOD",
+          "Before I wake up tomorrow"
+        ],
+        [
+          "Going forward",
+          "You messed up. Don't again."
+        ]
+      ]
+    },
+    {
+      "layout": "vs",
+      "heading": "The scariest word",
+      "left": {
+        "label": "They say",
+        "text": "Do you have bandwidth?"
+      },
+      "right": {
+        "label": "They mean",
+        "text": "You're doing this. I'm just being polite about it."
+      }
+    },
+    {
+      "layout": "meme",
+      "top": "Me in week 1: googling 'what does EOD mean'",
+      "bottom": "Me in month 6: 'Will revert by EOD, thanks!'",
+      "emoji": "🧑‍💼"
+    },
+    {
+      "layout": "cta",
+      "heading": "Add one we missed",
+      "body": "Best comment gets pinned + send to your team's fresher 📤",
+      "keyword": null
+    }
+  ]
+}

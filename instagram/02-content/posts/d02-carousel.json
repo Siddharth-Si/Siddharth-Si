@@ -1,0 +1,77 @@
+{
+  "id": "d02-carousel",
+  "date": "2026-12-02",
+  "post_time_ist": "13:00",
+  "kind": "carousel",
+  "theme": "humor",
+  "title": "Types of people in onboarding week",
+  "caption": "Types of people in onboarding week 👀 Which one were you?\n\nEvery induction batch has the same cast. Different company, same characters.\n\nComment your number. #5 people, we see you planning the notice period already.\n\n📤 Tag / send this to your onboarding batch group.",
+  "hashtags": [
+    "#officehumor",
+    "#corporatelife",
+    "#fresherlife",
+    "#relatable",
+    "#officememes",
+    "#firstjob",
+    "#firstsalaryclub"
+  ],
+  "alt_text": "Carousel listing funny types of freshers in onboarding week, like the LinkedIn announcer and the pantry explorer.",
+  "cta_keyword": null,
+  "audio_mood": "funny",
+  "trial_reel": false,
+  "slides": [
+    {
+      "layout": "cover",
+      "heading": "Types of people in onboarding week",
+      "sub": "Which one were you? 👀"
+    },
+    {
+      "layout": "tip",
+      "number": "1",
+      "heading": "The LinkedIn Announcer",
+      "body": "Posted 'Thrilled to share…' before IT even assigned the laptop."
+    },
+    {
+      "layout": "tip",
+      "number": "2",
+      "heading": "The Pantry Explorer",
+      "body": "Doesn't know the team name yet. Knows which floor has the cold coffee machine."
+    },
+    {
+      "layout": "tip",
+      "number": "3",
+      "heading": "The Fun-Fact Hostage",
+      "body": "Has been rehearsing 'I like travelling and exploring new places' since 9:02 AM."
+    },
+    {
+      "layout": "tip",
+      "number": "4",
+      "heading": "The Over-Notetaker",
+      "body": "Wrote down the Wi-Fi password, the founding year and the HR's pet's name. Never opened the notebook again."
+    },
+    {
+      "layout": "tip",
+      "number": "5",
+      "heading": "The Instant Senior",
+      "body": "Day 2 questions: WFH policy, appraisal cycle, notice period. In that order."
+    },
+    {
+      "layout": "tip",
+      "number": "6",
+      "heading": "The Lanyard Loyalist",
+      "body": "Wears the ID card to the mall on Sunday. Just in case someone asks."
+    },
+    {
+      "layout": "meme",
+      "top": "Everyone after 5 days of induction:",
+      "bottom": "'So… what exactly does our team do?'",
+      "emoji": "🤡"
+    },
+    {
+      "layout": "cta",
+      "heading": "Which one are you?",
+      "body": "Comment your number + send this to your onboarding batch 📤",
+      "keyword": null
+    }
+  ]
+}

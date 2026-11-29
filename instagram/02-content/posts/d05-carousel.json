@@ -1,0 +1,101 @@
+{
+  "id": "d05-carousel",
+  "date": "2026-12-05",
+  "post_time_ist": "13:00",
+  "kind": "carousel",
+  "theme": "humor",
+  "title": "First job: expectation vs reality",
+  "caption": "First job: expectation vs reality 😌➡️🫠\n\nNobody told us the first month is 80% access requests and 20% pretending to understand acronyms.\n\nWhich slide hit the hardest? Comment the number 👇\n\n📤 Send this to your batchmate who joined with you and is also 'still waiting for access'.",
+  "hashtags": [
+    "#officehumor",
+    "#corporatelife",
+    "#fresherlife",
+    "#relatable",
+    "#officememes",
+    "#firstjob",
+    "#firstsalaryclub"
+  ],
+  "alt_text": "Carousel comparing expectations and realities of the first corporate job, like laptops, lunch and weekends.",
+  "cta_keyword": null,
+  "audio_mood": "funny",
+  "trial_reel": false,
+  "slides": [
+    {
+      "layout": "cover",
+      "heading": "First job: expectation vs reality",
+      "sub": "Swipe if you're brave →"
+    },
+    {
+      "layout": "vs",
+      "heading": "The laptop",
+      "left": {
+        "label": "Expectation",
+        "text": "Shiny new laptop + two monitors"
+      },
+      "right": {
+        "label": "Reality",
+        "text": "A 5-year-old laptop with someone else's stickers and a sticky 'E' key"
+      }
+    },
+    {
+      "layout": "vs",
+      "heading": "The work",
+      "left": {
+        "label": "Expectation",
+        "text": "Building the next big product"
+      },
+      "right": {
+        "label": "Reality",
+        "text": "Week 3: still waiting for access approval to the folder with the docs"
+      }
+    },
+    {
+      "layout": "vs",
+      "heading": "The lunch",
+      "left": {
+        "label": "Expectation",
+        "text": "Team lunches every Friday"
+      },
+      "right": {
+        "label": "Reality",
+        "text": "Dal-rice at your desk during a 'quick 15-min call' that's on minute 52"
+      }
+    },
+    {
+      "layout": "vs",
+      "heading": "The weekend",
+      "left": {
+        "label": "Expectation",
+        "text": "Work-life balance"
+      },
+      "right": {
+        "label": "Reality",
+        "text": "Saturday 11 AM: 'Hi, small thing, can you check once? 🙏'"
+      }
+    },
+    {
+      "layout": "vs",
+      "heading": "The salary",
+      "left": {
+        "label": "Expectation",
+        "text": "First salary = shopping spree"
+      },
+      "right": {
+        "label": "Reality",
+        "text": "First salary = PG deposit, phone EMI, and a treat for the family"
+      }
+    },
+    {
+      "layout": "meme",
+      "top": "Me in college: 'I'll never become a corporate person'",
+      "bottom": "Me now: typing 'Noted, thanks!' at 9:01 AM",
+      "emoji": "🫡"
+    },
+    {
+      "layout": "cta",
+      "heading": "Which one hit hardest?",
+      "body": "Comment the slide number + send this to your joining-day batchmate 📤",
+      "keyword": null
+    }
+  ]
+}

@@ -1,0 +1,72 @@
+{
+  "id": "d07-reel",
+  "date": "2026-12-07",
+  "post_time_ist": "19:30",
+  "kind": "reel",
+  "theme": "humor",
+  "title": "Putting in your papers",
+  "caption": "The 4 stages of putting in your papers 📝\n\nResignation mail: 3 lines.\n'Quick call' after it: 47 minutes.\n\nComment 90 if your notice period is 90 days. Let's see how many of us are serving time 😮‍💨\n\n📤 Send this to the colleague who 'will resign after bonus'.\n(Fictional chat. Any resemblance to your manager is a coincidence.)",
+  "hashtags": [
+    "#officehumor",
+    "#corporatelife",
+    "#fresherlife",
+    "#relatable",
+    "#officememes",
+    "#firstjob",
+    "#firstsalaryclub"
+  ],
+  "alt_text": "Reel of a fictional chat between an employee who resigns and their manager, ending with a hike joke.",
+  "cta_keyword": null,
+  "audio_mood": "dramatic",
+  "trial_reel": false,
+  "scenes": [
+    {
+      "layout": "hook",
+      "duration_s": 2.0,
+      "text": "Me: 'I've put in my papers.'"
+    },
+    {
+      "layout": "chat",
+      "duration_s": 11.0,
+      "title": "Manager 👔",
+      "messages": [
+        {
+          "from": "me",
+          "name": "Me",
+          "text": "Hi, I've put in my papers 🙏"
+        },
+        {
+          "from": "them",
+          "name": "Manager",
+          "text": "Oh. Can we get on a quick call?"
+        },
+        {
+          "from": "me",
+          "name": "Me",
+          "text": "(47 minutes later) So notice period is 90 days, right?"
+        },
+        {
+          "from": "them",
+          "name": "Manager",
+          "text": "Yes. Also finish the migration, document everything and train 2 people."
+        },
+        {
+          "from": "me",
+          "name": "Me",
+          "text": "Can I buy out the notice?"
+        },
+        {
+          "from": "them",
+          "name": "Manager",
+          "text": "Sure. Btw we were JUST about to discuss your hike 🙂"
+        }
+      ]
+    },
+    {
+      "layout": "cta",
+      "duration_s": 2.5,
+      "text": "Send this to the colleague resigning 'after bonus' 📤",
+      "keyword": null
+    }
+  ]
+}

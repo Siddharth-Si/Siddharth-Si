@@ -1,0 +1,128 @@
+{
+  "id": "d03-carousel",
+  "date": "2026-12-03",
+  "post_time_ist": "13:00",
+  "kind": "carousel",
+  "theme": "value",
+  "title": "Old vs new tax regime for freshers",
+  "caption": "Old vs new tax regime: which one should a fresher pick? 🧾\n\nShort answer for most freshers: new regime. It's the default, and if your taxable salary is up to ₹12L (₹12.75L gross salary after the ₹75k standard deduction), your tax is ₹0.\n\nExample: ₹10L salary, ₹1.5L in 80C investments, no HRA claim.\nOld regime ≈ ₹75,400 tax. New regime = ₹0.\n\nThe old regime is only worth checking when your salary is well above ₹12.75L AND you have big deductions (HRA, 80C, home loan). Run both before you decide.\n\n💬 Comment SALARY and we'll DM our free calculator.\n📤 Send this to the batchmate whose uncle told them to 'buy LIC to save tax'.\n\nSource: incometax.gov.in, Tax Year 2026-27. Approximate, not tax advice.",
+  "hashtags": [
+    "#firstsalary",
+    "#salaryindia",
+    "#ctc",
+    "#incometax",
+    "#freshers",
+    "#personalfinanceindia",
+    "#firstjob",
+    "#firstsalaryclub"
+  ],
+  "alt_text": "Carousel comparing old and new income tax regime slabs for Tax Year 2026-27 with a ₹10 lakh salary example.",
+  "cta_keyword": "SALARY",
+  "audio_mood": "chill",
+  "trial_reel": false,
+  "slides": [
+    {
+      "layout": "cover",
+      "heading": "Old vs new tax regime",
+      "sub": "Which one should a fresher pick?"
+    },
+    {
+      "layout": "table",
+      "heading": "New regime slabs (default)",
+      "rows": [
+        [
+          "Taxable income",
+          "Rate"
+        ],
+        [
+          "Up to ₹4L",
+          "0%"
+        ],
+        [
+          "₹4L–8L",
+          "5%"
+        ],
+        [
+          "₹8L–12L",
+          "10%"
+        ],
+        [
+          "₹12L–16L",
+          "15%"
+        ],
+        [
+          "₹16L–20L / 20L–24L / 24L+",
+          "20% / 25% / 30%"
+        ]
+      ],
+      "source": "Source: incometax.gov.in · Income-tax Act 2025, Budget 2026 (slabs unchanged) · Tax Year 2026-27"
+    },
+    {
+      "layout": "table",
+      "heading": "Old regime slabs (below 60 yrs)",
+      "rows": [
+        [
+          "Taxable income",
+          "Rate"
+        ],
+        [
+          "Up to ₹2.5L",
+          "0%"
+        ],
+        [
+          "₹2.5L–5L",
+          "5%"
+        ],
+        [
+          "₹5L–10L",
+          "20%"
+        ],
+        [
+          "Above ₹10L",
+          "30%"
+        ]
+      ],
+      "source": "Source: incometax.gov.in · Income-tax Act 2025, Budget 2026 (slabs unchanged) · Tax Year 2026-27"
+    },
+    {
+      "layout": "list",
+      "heading": "Key numbers",
+      "bullets": [
+        "Std deduction: ₹75k new / ₹50k old",
+        "Rebate: ₹0 tax up to ₹12L new / ₹5L old",
+        "+4% health & education cess",
+        "New regime: very few deductions"
+      ],
+      "source": "Source: incometax.gov.in · Income-tax Act 2025, Budget 2026 (slabs unchanged) · Tax Year 2026-27"
+    },
+    {
+      "layout": "vs",
+      "heading": "₹10L salary, ₹1.5L 80C, no HRA",
+      "left": {
+        "label": "Old regime",
+        "text": "Taxable ₹8L → tax ≈ ₹75,400"
+      },
+      "right": {
+        "label": "New regime",
+        "text": "Taxable ₹9.25L → tax ₹0"
+      },
+      "source": "Source: incometax.gov.in · Income-tax Act 2025, Budget 2026 (slabs unchanged) · Tax Year 2026-27 · incl. 4% cess"
+    },
+    {
+      "layout": "list",
+      "heading": "Old regime might help only if…",
+      "bullets": [
+        "Salary well above ₹12.75L",
+        "You pay rent and claim HRA",
+        "You max 80C + NPS + home loan",
+        "Run both in a calculator first"
+      ]
+    },
+    {
+      "layout": "cta",
+      "heading": "Don't guess. Calculate.",
+      "body": "Comment SALARY for our free old-vs-new calculator",
+      "keyword": "SALARY"
+    }
+  ]
+}

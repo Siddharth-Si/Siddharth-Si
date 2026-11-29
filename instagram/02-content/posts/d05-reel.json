@@ -1,0 +1,58 @@
+{
+  "id": "d05-reel",
+  "date": "2026-12-05",
+  "post_time_ist": "19:30",
+  "kind": "reel",
+  "theme": "value",
+  "title": "Tell me about yourself: the 3-part answer",
+  "caption": "Stop starting 'Tell me about yourself' with 'My name is…' 🙅\n\nThey have your resume. Your name is on top of it. Use the first 60 seconds to sell, not to read.\n\nThe Present–Past–Future formula:\n1️⃣ Present: who you are now, in one line\n2️⃣ Past: two proofs (project, internship, result)\n3️⃣ Future: why THIS role is the next logical step\n\nKeep it under 90 seconds. Practise it out loud, not in your head.\n\n💬 Comment INTERVIEW and we'll DM our free fresher question bank.\n📌 Save this before your next HR round.",
+  "hashtags": [
+    "#freshers",
+    "#placements",
+    "#interviewtips",
+    "#resumetips",
+    "#firstjob",
+    "#campusplacement",
+    "#careertips",
+    "#firstsalaryclub"
+  ],
+  "alt_text": "Reel explaining a Present, Past, Future formula to answer 'Tell me about yourself' in interviews.",
+  "cta_keyword": "INTERVIEW",
+  "audio_mood": "upbeat",
+  "trial_reel": false,
+  "scenes": [
+    {
+      "layout": "hook",
+      "duration_s": 2.0,
+      "text": "Stop starting with 'My name is…'"
+    },
+    {
+      "layout": "text",
+      "duration_s": 2.5,
+      "text": "They already have your resume.",
+      "sub": "Your name is literally on top."
+    },
+    {
+      "layout": "lines",
+      "duration_s": 6.0,
+      "heading": "Use Present → Past → Future",
+      "items": [
+        "Present: who you are, in 1 line",
+        "Past: 2 proofs (project, internship)",
+        "Future: why this role fits next"
+      ]
+    },
+    {
+      "layout": "text",
+      "duration_s": 4.0,
+      "text": "'Final-year ECE student who loves turning messy data into decisions…'",
+      "sub": "…then 2 proofs, then why this role. Under 90 sec."
+    },
+    {
+      "layout": "cta",
+      "duration_s": 2.5,
+      "text": "Comment INTERVIEW for the free question bank",
+      "keyword": "INTERVIEW"
+    }
+  ]
+}

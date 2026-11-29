@@ -1,0 +1,62 @@
+{
+  "id": "d10-reel",
+  "date": "2026-12-10",
+  "post_time_ist": "19:30",
+  "kind": "reel",
+  "theme": "humor",
+  "title": "Appraisal season be like",
+  "caption": "Appraisal season be like 📈📉\n\nRating: exceeds expectations.\nHike: meets expectations. Barely.\n\nComment 🫠 if your self-appraisal took longer than your actual work.\n\n💬 Updating your resume 'just in case'? Comment RESUME for our free resume pack.\n📤 Send this to your work bestie before the 1:1.",
+  "hashtags": [
+    "#officehumor",
+    "#corporatelife",
+    "#fresherlife",
+    "#relatable",
+    "#officememes",
+    "#firstjob",
+    "#firstsalaryclub"
+  ],
+  "alt_text": "Reel joking about appraisal season: the hike you expected versus the hike you get.",
+  "cta_keyword": "RESUME",
+  "audio_mood": "dramatic",
+  "trial_reel": false,
+  "scenes": [
+    {
+      "layout": "hook",
+      "duration_s": 2.0,
+      "text": "Appraisal season be like 📈"
+    },
+    {
+      "layout": "counter",
+      "duration_s": 2.2,
+      "label": "Hike I manifested",
+      "from": 0,
+      "to": 40,
+      "prefix": "",
+      "suffix": "%"
+    },
+    {
+      "layout": "text",
+      "duration_s": 3.0,
+      "text": "Manager: 'You've done great work this year!'",
+      "sub": "'…but budgets are tight this time.'"
+    },
+    {
+      "layout": "text",
+      "duration_s": 2.8,
+      "text": "Rating: Exceeds expectations",
+      "sub": "Hike: Meets expectations. Barely."
+    },
+    {
+      "layout": "pov",
+      "duration_s": 3.0,
+      "text": "You, updating your resume in the tab next to the self-appraisal form",
+      "emoji": "🙂"
+    },
+    {
+      "layout": "cta",
+      "duration_s": 2.5,
+      "text": "Comment RESUME for our free resume pack",
+      "keyword": "RESUME"
+    }
+  ]
+}

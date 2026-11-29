@@ -1,0 +1,64 @@
+{
+  "id": "d09-reel",
+  "date": "2026-12-09",
+  "post_time_ist": "19:30",
+  "kind": "reel",
+  "theme": "value",
+  "title": "₹10k above ₹12L doesn't cost ₹61,500 tax",
+  "caption": "Earned ₹10,000 above ₹12 lakh. Did your tax jump to ₹61,500? 😱\n\nNo. Marginal relief.\n\nUnder the new regime, if your taxable income crosses ₹12L by a small amount, the tax you pay can't be more than the income above ₹12L.\n\nTaxable ₹12,10,000 → normal slab tax ₹61,500 → capped at ₹10,000 (+4% cess ≈ ₹10,400).\n\nYour payroll/ITR software applies it, but now you know why the number looks 'too low'.\n\n💬 Comment SALARY for our free calculator.\n📤 Send this to the friend scared of their appraisal 'pushing them into tax'.\n\nSource: incometax.gov.in, Tax Year 2026-27. Approximate, not tax advice.",
+  "hashtags": [
+    "#firstsalary",
+    "#salaryindia",
+    "#ctc",
+    "#incometax",
+    "#freshers",
+    "#personalfinanceindia",
+    "#firstjob",
+    "#firstsalaryclub"
+  ],
+  "alt_text": "Reel explaining marginal relief: at ₹12.1 lakh taxable income, tax is capped at ₹10,000 plus cess instead of ₹61,500.",
+  "cta_keyword": "SALARY",
+  "audio_mood": "suspense",
+  "trial_reel": true,
+  "scenes": [
+    {
+      "layout": "hook",
+      "duration_s": 2.2,
+      "text": "₹10k extra salary = ₹61,500 tax? 😱"
+    },
+    {
+      "layout": "counter",
+      "duration_s": 2.0,
+      "label": "Taxable income",
+      "from": 1200000,
+      "to": 1210000,
+      "prefix": "₹",
+      "suffix": "",
+      "source": "Source: incometax.gov.in · Income-tax Act 2025, Budget 2026 (slabs unchanged) · Tax Year 2026-27"
+    },
+    {
+      "layout": "lines",
+      "duration_s": 6.0,
+      "heading": "New regime math",
+      "items": [
+        "Normal slab tax: ₹61,500",
+        "Income above ₹12L: only ₹10,000",
+        "Marginal relief: tax capped at ₹10,000",
+        "+4% cess ≈ ₹10,400 total"
+      ],
+      "source": "Source: incometax.gov.in · Income-tax Act 2025, Budget 2026 (slabs unchanged) · Tax Year 2026-27"
+    },
+    {
+      "layout": "text",
+      "duration_s": 3.0,
+      "text": "Hike won't 'push you into ₹60k tax'.",
+      "sub": "Source: incometax.gov.in · Income-tax Act 2025, Budget 2026 (slabs unchanged) · Tax Year 2026-27"
+    },
+    {
+      "layout": "cta",
+      "duration_s": 2.5,
+      "text": "Comment SALARY for the free calculator",
+      "keyword": "SALARY"
+    }
+  ]
+}

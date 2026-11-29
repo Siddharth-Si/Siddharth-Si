@@ -1,0 +1,107 @@
+{
+  "id": "d13-carousel",
+  "date": "2026-12-13",
+  "post_time_ist": "13:00",
+  "kind": "carousel",
+  "theme": "value",
+  "title": "Your first payslip, decoded",
+  "caption": "Your first payslip, decoded line by line 🔍\n\nEarnings on the left, deductions on the right, and one number at the bottom you actually care about.\n\nExample: 6 LPA CTC, basic = 50% of CTC, new regime.\nGross ≈ ₹45,800 → in-hand ≈ ₹42,600.\n\nCheck every month: PF credited on the EPFO passbook, PT matches your state, TDS matches your declared regime.\n\n💬 Comment SALARY for our free CTC → in-hand calculator.\n📌 Save this for your first salary day.\n\nSources: incometax.gov.in, epfindia.gov.in. Approximate; structures vary by company.",
+  "hashtags": [
+    "#firstsalary",
+    "#salaryindia",
+    "#ctc",
+    "#incometax",
+    "#freshers",
+    "#personalfinanceindia",
+    "#firstjob",
+    "#firstsalaryclub"
+  ],
+  "alt_text": "Carousel decoding a sample Indian payslip for a 6 LPA CTC, with earnings and deductions tables.",
+  "cta_keyword": "SALARY",
+  "audio_mood": "chill",
+  "trial_reel": false,
+  "slides": [
+    {
+      "layout": "cover",
+      "heading": "Your first payslip, decoded",
+      "sub": "Line by line 🔍"
+    },
+    {
+      "layout": "table",
+      "heading": "Earnings (sample, per month)",
+      "rows": [
+        [
+          "Component",
+          "₹"
+        ],
+        [
+          "Basic (50% of CTC)",
+          "25,000"
+        ],
+        [
+          "HRA (example: 40% of basic)",
+          "10,000"
+        ],
+        [
+          "Special allowance",
+          "10,800"
+        ],
+        [
+          "Gross",
+          "≈ 45,800"
+        ]
+      ],
+      "source": "≈ Approx. Assumes basic = 50% of CTC, employer PF (12%) + gratuity (4.81%) inside CTC, new regime, PT ₹200/mo"
+    },
+    {
+      "layout": "table",
+      "heading": "Deductions (sample, per month)",
+      "rows": [
+        [
+          "Deduction",
+          "₹"
+        ],
+        [
+          "Employee PF (12% of basic)",
+          "3,000"
+        ],
+        [
+          "Professional tax",
+          "200"
+        ],
+        [
+          "TDS (new regime)",
+          "0"
+        ],
+        [
+          "Net pay",
+          "≈ 42,600"
+        ]
+      ],
+      "source": "≈ Approx. Assumes basic = 50% of CTC, employer PF (12%) + gratuity (4.81%) inside CTC, new regime, PT ₹200/mo · Source: state PT rules (e.g. Karnataka, Maharashtra ₹200/mo) · max ₹2,500/yr (Art. 276)"
+    },
+    {
+      "layout": "tip",
+      "number": "💡",
+      "heading": "Why HRA doesn't save tax here",
+      "body": "HRA exemption is an old-regime benefit. In the new regime it's fully taxable, but at this salary tax is ₹0 anyway.",
+      "source": "Source: incometax.gov.in · Income-tax Act 2025, Budget 2026 (slabs unchanged) · Tax Year 2026-27"
+    },
+    {
+      "layout": "list",
+      "heading": "Check every month",
+      "bullets": [
+        "PF credit in your EPFO passbook",
+        "PT amount matches your state",
+        "TDS matches your chosen regime",
+        "Form 16 from employer after year-end"
+      ]
+    },
+    {
+      "layout": "cta",
+      "heading": "Check your numbers",
+      "body": "Comment SALARY for our free calculator",
+      "keyword": "SALARY"
+    }
+  ]
+}

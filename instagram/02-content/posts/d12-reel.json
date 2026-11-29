@@ -1,0 +1,53 @@
+{
+  "id": "d12-reel",
+  "date": "2026-12-12",
+  "post_time_ist": "19:30",
+  "kind": "reel",
+  "theme": "value",
+  "title": "How to negotiate salary as a fresher",
+  "caption": "Never say 'anything is fine' to HR. 🙅\n\nEven freshers can negotiate, politely.\n\n1️⃣ Ask first: 'What's the budgeted range for this role?'\n2️⃣ Anchor with research: 'Based on similar roles in [city], I was expecting ₹X–Y.' (Check salary sites + ask seniors.)\n3️⃣ If fixed pay won't move, ask for a joining bonus, relocation support or a better start date.\n4️⃣ Get the final number in writing.\n\nAt mass recruiters, fresher pay is often fixed. Asking politely still costs nothing.\n\n💬 Comment INTERVIEW for our free question bank (with salary scripts).\n📤 Send this to the batchmate with an HR call tomorrow.",
+  "hashtags": [
+    "#freshers",
+    "#placements",
+    "#interviewtips",
+    "#resumetips",
+    "#firstjob",
+    "#campusplacement",
+    "#careertips",
+    "#firstsalaryclub"
+  ],
+  "alt_text": "Reel with four steps to negotiate salary politely as a fresher.",
+  "cta_keyword": "INTERVIEW",
+  "audio_mood": "upbeat",
+  "trial_reel": false,
+  "scenes": [
+    {
+      "layout": "hook",
+      "duration_s": 2.0,
+      "text": "Never say 'anything is fine' to HR"
+    },
+    {
+      "layout": "lines",
+      "duration_s": 8.0,
+      "heading": "Negotiate like this",
+      "items": [
+        "Ask the range first",
+        "Anchor: 'Similar roles pay ₹X–Y'",
+        "Fixed stuck? Ask joining bonus / relocation",
+        "Get the final number in writing"
+      ]
+    },
+    {
+      "layout": "text",
+      "duration_s": 3.0,
+      "text": "Mass recruiter? Pay is often fixed.",
+      "sub": "Asking politely still costs nothing."
+    },
+    {
+      "layout": "cta",
+      "duration_s": 2.5,
+      "text": "Comment INTERVIEW for salary scripts",
+      "keyword": "INTERVIEW"
+    }
+  ]
+}

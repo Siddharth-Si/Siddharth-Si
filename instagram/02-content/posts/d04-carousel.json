@@ -1,0 +1,86 @@
+{
+  "id": "d04-carousel",
+  "date": "2026-12-04",
+  "post_time_ist": "13:00",
+  "kind": "carousel",
+  "theme": "value",
+  "title": "A ₹42,600 first-salary plan",
+  "caption": "Your first salary: a simple ₹42,600 plan 💸\n\n(That's roughly the in-hand on a 6 LPA CTC, see our Day 1 post.)\n\nRule #1: pay yourself first. Set your SIP / savings transfer for the day after salary day, before Swiggy gets to it.\nRule #2: build an emergency fund of 3–6 months of expenses before anything fancy.\nRule #3: Keep a 'fun' bucket so you don't feel broke and quit the plan in month 2.\n\nThis is a sample split, not financial advice. Adjust for your city, rent and family responsibilities.\n\n💬 Comment BUDGET and we'll DM you our free first-salary budget sheet.\n📌 Save this for salary day.",
+  "hashtags": [
+    "#firstsalary",
+    "#budgeting",
+    "#moneytips",
+    "#freshers",
+    "#personalfinanceindia",
+    "#savings",
+    "#firstsalaryclub"
+  ],
+  "alt_text": "Carousel with a sample monthly budget pie chart for a ₹42,600 first salary, plus three money rules.",
+  "cta_keyword": "BUDGET",
+  "audio_mood": "chill",
+  "trial_reel": false,
+  "slides": [
+    {
+      "layout": "cover",
+      "heading": "Your first salary: a ₹42,600 plan",
+      "sub": "Sample split for a 6 LPA fresher"
+    },
+    {
+      "layout": "pie",
+      "heading": "Sample monthly split (₹)",
+      "labels": [
+        "PG / rent",
+        "Food",
+        "Travel & bills",
+        "SIP / savings",
+        "Emergency fund",
+        "Family",
+        "Fun"
+      ],
+      "values": [
+        12000,
+        6500,
+        3500,
+        8500,
+        4000,
+        3000,
+        5100
+      ],
+      "source": "Sample only, not advice · in-hand ≈ ₹42,600 from a 6 LPA CTC (assumptions on Day 1 post)"
+    },
+    {
+      "layout": "tip",
+      "number": "1",
+      "heading": "Pay yourself first",
+      "body": "Auto-transfer savings the day after salary day. What's left is for spending, not the other way round."
+    },
+    {
+      "layout": "tip",
+      "number": "2",
+      "heading": "Emergency fund first",
+      "body": "Target 3–6 months of expenses in a savings account or liquid fund before any 'big' investment."
+    },
+    {
+      "layout": "tip",
+      "number": "3",
+      "heading": "Keep a fun bucket",
+      "body": "A budget with zero fun dies by month 2. Fix an amount, spend it guilt-free."
+    },
+    {
+      "layout": "list",
+      "heading": "Avoid in month 1",
+      "bullets": [
+        "No-cost EMI on a phone 'because it's free'",
+        "Lending money you can't afford to lose",
+        "Crypto tips from the office group",
+        "Ignoring your health insurance details"
+      ]
+    },
+    {
+      "layout": "cta",
+      "heading": "Want the sheet?",
+      "body": "Comment BUDGET for our free budget template",
+      "keyword": "BUDGET"
+    }
+  ]
+}

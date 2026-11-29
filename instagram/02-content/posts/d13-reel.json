@@ -1,0 +1,79 @@
+{
+  "id": "d13-reel",
+  "date": "2026-12-13",
+  "post_time_ist": "19:30",
+  "kind": "reel",
+  "theme": "humor",
+  "title": "POV: you hit Reply All",
+  "caption": "POV: you hit 'Reply All' on the company-wide email 💀\n\nWeek 2. 2,000 people. One leave request.\n\nComment 💀 if you've seen this happen in your office (or if it was you, we won't tell).\n\n📤 Send this to the batchmate who would 100% do this.\n(Fictional. Check the 'To' field twice. Every time.)",
+  "hashtags": [
+    "#officehumor",
+    "#corporatelife",
+    "#fresherlife",
+    "#relatable",
+    "#officememes",
+    "#firstjob",
+    "#firstsalaryclub"
+  ],
+  "alt_text": "Reel about a fresher accidentally replying all to a company-wide email with a leave request.",
+  "cta_keyword": null,
+  "audio_mood": "dramatic",
+  "trial_reel": true,
+  "scenes": [
+    {
+      "layout": "hook",
+      "duration_s": 2.0,
+      "text": "Never hit 'Reply All' in week 2 💀"
+    },
+    {
+      "layout": "pov",
+      "duration_s": 2.5,
+      "text": "POV: the CEO sends a company-wide 'Happy Diwali' mail",
+      "emoji": "🪔"
+    },
+    {
+      "layout": "chat",
+      "duration_s": 8.0,
+      "title": "Team group 💬",
+      "messages": [
+        {
+          "from": "them",
+          "name": "Senior",
+          "text": "Bro."
+        },
+        {
+          "from": "them",
+          "name": "Senior",
+          "text": "BRO."
+        },
+        {
+          "from": "me",
+          "name": "Me",
+          "text": "What happened?"
+        },
+        {
+          "from": "them",
+          "name": "Senior",
+          "text": "You replied-all to 2,000 people with 'Sir pls approve my leave for 3 days' 😭"
+        },
+        {
+          "from": "them",
+          "name": "Senior",
+          "text": "The CEO replied 'Approved. Enjoy.'"
+        }
+      ]
+    },
+    {
+      "layout": "text",
+      "duration_s": 2.5,
+      "text": "Inbox after 5 minutes:",
+      "sub": "47 replies saying 'Please remove me from this thread'"
+    },
+    {
+      "layout": "cta",
+      "duration_s": 2.0,
+      "text": "Send this to the batchmate who'd do this 📤",
+      "keyword": null
+    }
+  ]
+}

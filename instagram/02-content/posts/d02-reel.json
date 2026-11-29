@@ -1,0 +1,65 @@
+{
+  "id": "d02-reel",
+  "date": "2026-12-02",
+  "post_time_ist": "19:30",
+  "kind": "reel",
+  "theme": "value",
+  "title": "₹12.75 lakh salary, ₹0 tax",
+  "caption": "₹12.75 lakh salary. ₹0 income tax. Here's how 🤯\n\nNew tax regime, Tax Year 2026-27 (Budget 2026 kept the slabs unchanged; the new Income-tax Act 2025 applies from 1 April 2026):\n• Salary ₹12,75,000\n• − ₹75,000 standard deduction\n• = ₹12,00,000 taxable\n• Slab tax ≈ ₹60,000\n• Rebate (Sec 156, earlier 87A) = up to ₹60,000\n• Tax payable = ₹0\n\nApplies to normal income like salary (not special-rate income such as capital gains). Most freshers fall well inside this, so make sure you choose the new regime in your company's tax declaration.\n\n💬 Comment SALARY for our free CTC → in-hand calculator.\n📌 Save for your next declaration window.\n\nSource: incometax.gov.in, Tax Year 2026-27. Approximate, not tax advice.",
+  "hashtags": [
+    "#firstsalary",
+    "#salaryindia",
+    "#ctc",
+    "#incometax",
+    "#freshers",
+    "#personalfinanceindia",
+    "#firstjob",
+    "#firstsalaryclub"
+  ],
+  "alt_text": "Reel showing how a ₹12.75 lakh salary results in zero income tax under the new regime using standard deduction and rebate.",
+  "cta_keyword": "SALARY",
+  "audio_mood": "suspense",
+  "trial_reel": false,
+  "scenes": [
+    {
+      "layout": "hook",
+      "duration_s": 2.0,
+      "text": "₹12.75 lakh salary. ₹0 tax. How?"
+    },
+    {
+      "layout": "counter",
+      "duration_s": 2.0,
+      "label": "Your yearly salary",
+      "from": 0,
+      "to": 1275000,
+      "prefix": "₹",
+      "suffix": "",
+      "source": "Source: incometax.gov.in · Income-tax Act 2025, Budget 2026 (slabs unchanged) · Tax Year 2026-27"
+    },
+    {
+      "layout": "lines",
+      "duration_s": 6.0,
+      "heading": "New regime · Tax Year 2026-27",
+      "items": [
+        "− ₹75,000 standard deduction",
+        "= ₹12,00,000 taxable",
+        "Slab tax ≈ ₹60,000",
+        "Rebate (Sec 156, ex-87A): ₹60,000",
+        "Tax payable = ₹0 ✅"
+      ],
+      "source": "Source: incometax.gov.in · Income-tax Act 2025, Budget 2026 (slabs unchanged) · Tax Year 2026-27"
+    },
+    {
+      "layout": "text",
+      "duration_s": 3.0,
+      "text": "Earning a little above ₹12L taxable?",
+      "sub": "Marginal relief caps the extra tax. Part 2 soon."
+    },
+    {
+      "layout": "cta",
+      "duration_s": 2.5,
+      "text": "Comment SALARY for the free calculator",
+      "keyword": "SALARY"
+    }
+  ]
+}

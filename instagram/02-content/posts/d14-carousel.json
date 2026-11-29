@@ -1,0 +1,77 @@
+{
+  "id": "d14-carousel",
+  "date": "2026-12-14",
+  "post_time_ist": "13:00",
+  "kind": "carousel",
+  "theme": "value",
+  "title": "Fresher money checklist: first 90 days",
+  "caption": "Your first 90 days at work: the money checklist ✅\n\nNobody sends this in the onboarding mail, so we made it.\n\nWeek 1: UAN, nominee, bank details, tax regime declaration.\nMonth 1: budget, auto-savings, emergency fund started.\nMonth 3: health insurance check, first SIP, Form 12BB / proofs if you need them.\n\nTick them off one by one. Future you will send you a thank-you note.\n\n💬 Comment BUDGET for our free budget sheet with this checklist inside.\n📤 Send this to your batchmate who joined with you.",
+  "hashtags": [
+    "#firstsalary",
+    "#firstjob",
+    "#moneytips",
+    "#freshers",
+    "#personalfinanceindia",
+    "#checklist",
+    "#firstsalaryclub"
+  ],
+  "alt_text": "Carousel checklist of money tasks for freshers in week 1, month 1 and month 3 of their first job.",
+  "cta_keyword": "BUDGET",
+  "audio_mood": "chill",
+  "trial_reel": false,
+  "slides": [
+    {
+      "layout": "cover",
+      "heading": "First 90 days: money checklist",
+      "sub": "Nobody puts this in the onboarding mail ✅"
+    },
+    {
+      "layout": "list",
+      "heading": "Week 1",
+      "bullets": [
+        "Activate UAN on the EPFO portal",
+        "Add a nominee for PF",
+        "Declare tax regime to payroll (new = default)",
+        "Check bank & PAN details in HR system"
+      ]
+    },
+    {
+      "layout": "list",
+      "heading": "Month 1",
+      "bullets": [
+        "Read your payslip line by line",
+        "Set auto-transfer to savings on salary day",
+        "Start an emergency fund",
+        "Track spending for 30 days"
+      ]
+    },
+    {
+      "layout": "list",
+      "heading": "Month 3",
+      "bullets": [
+        "Check company health cover (sum + family)",
+        "Start a small SIP if emergency fund is on track",
+        "Keep rent receipts if using old regime",
+        "Plan for your first ITR"
+      ]
+    },
+    {
+      "layout": "vs",
+      "heading": "Common fresher mistake",
+      "left": {
+        "label": "❌",
+        "text": "'I'll start saving after my first hike'"
+      },
+      "right": {
+        "label": "✅",
+        "text": "Start with any amount now. The habit matters more than the number."
+      }
+    },
+    {
+      "layout": "cta",
+      "heading": "Get the checklist sheet",
+      "body": "Comment BUDGET for our free budget sheet",
+      "keyword": "BUDGET"
+    }
+  ]
+}

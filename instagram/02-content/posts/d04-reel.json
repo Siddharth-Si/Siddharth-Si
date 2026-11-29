@@ -1,0 +1,83 @@
+{
+  "id": "d04-reel",
+  "date": "2026-12-04",
+  "post_time_ist": "19:30",
+  "kind": "reel",
+  "theme": "value",
+  "title": "Resume lines that get shortlisted",
+  "caption": "Your resume says 'hardworking'? Delete it. ✂️\n\nRecruiters skim. Vague lines get skipped. Proof gets shortlisted.\n\nFormula: action verb + what you did + tool + result (a number).\n\n❌ Worked on an ML project\n✅ Built a spam classifier in Python; reached [X]% accuracy on [N] emails\n\n❌ Good communication skills\n✅ Led a [N]-member team to run a college fest for [N] attendees\n\nUse your real numbers. Never invent them, interviewers will ask.\n\n💬 Comment RESUME and we'll DM our free fresher resume pack.\n📤 Send this to the batchmate with 'MS Office' as a skill.",
+  "hashtags": [
+    "#freshers",
+    "#placements",
+    "#interviewtips",
+    "#resumetips",
+    "#firstjob",
+    "#campusplacement",
+    "#careertips",
+    "#firstsalaryclub"
+  ],
+  "alt_text": "Reel showing weak resume lines rewritten into strong, specific lines with a simple formula.",
+  "cta_keyword": "RESUME",
+  "audio_mood": "upbeat",
+  "trial_reel": false,
+  "scenes": [
+    {
+      "layout": "hook",
+      "duration_s": 2.0,
+      "text": "Your resume says 'hardworking'? Delete it."
+    },
+    {
+      "layout": "vs",
+      "duration_s": 3.0,
+      "left": {
+        "label": "❌ Weak",
+        "text": "Worked on an ML project"
+      },
+      "right": {
+        "label": "✅ Strong",
+        "text": "Built a spam classifier in Python; [X]% accuracy on [N] emails"
+      }
+    },
+    {
+      "layout": "vs",
+      "duration_s": 3.0,
+      "left": {
+        "label": "❌ Weak",
+        "text": "Familiar with Excel"
+      },
+      "right": {
+        "label": "✅ Strong",
+        "text": "Automated a weekly report with pivots, saving [X] hrs/week"
+      }
+    },
+    {
+      "layout": "vs",
+      "duration_s": 3.0,
+      "left": {
+        "label": "❌ Weak",
+        "text": "Good communication skills"
+      },
+      "right": {
+        "label": "✅ Strong",
+        "text": "Led a [N]-member team to run a fest for [N] people"
+      }
+    },
+    {
+      "layout": "lines",
+      "duration_s": 4.0,
+      "heading": "The formula",
+      "items": [
+        "Action verb",
+        "+ what you did",
+        "+ tool used",
+        "+ a real number"
+      ]
+    },
+    {
+      "layout": "cta",
+      "duration_s": 2.5,
+      "text": "Comment RESUME for the free resume pack",
+      "keyword": "RESUME"
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+id,date,post_time_ist,kind,theme,title,cta_keyword
+d01-carousel,2026-12-01,13:00,carousel,value,"6 LPA is not ₹50,000 a month",SALARY
+d01-reel,2026-12-01,19:30,reel,humor,HR said vs HR meant,
+d02-carousel,2026-12-02,13:00,carousel,humor,Types of people in onboarding week,
+d02-reel,2026-12-02,19:30,reel,value,"₹12.75 lakh salary, ₹0 tax",SALARY
+d03-carousel,2026-12-03,13:00,carousel,value,Old vs new tax regime for freshers,SALARY
+d03-reel,2026-12-03,19:30,reel,humor,First salary credited: the family chat,
+d04-carousel,2026-12-04,13:00,carousel,value,"A ₹42,600 first-salary plan",BUDGET
+d04-reel,2026-12-04,19:30,reel,value,Resume lines that get shortlisted,RESUME
+d05-carousel,2026-12-05,13:00,carousel,humor,First job: expectation vs reality,
+d05-reel,2026-12-05,19:30,reel,value,Tell me about yourself: the 3-part answer,INTERVIEW
+d06-carousel,2026-12-06,13:00,carousel,value,Where your 12% PF actually goes,SALARY
+d06-reel,2026-12-06,19:30,reel,humor,"Monday standup, translated",
+d07-carousel,2026-12-07,13:00,carousel,value,9 Excel shortcuts that make you look senior,
+d07-reel,2026-12-07,19:30,reel,humor,Putting in your papers,
+d08-carousel,2026-12-08,13:00,carousel,value,6 lines to read before signing the offer letter,SALARY
+d08-reel,2026-12-08,19:30,reel,humor,Hostel life vs PG life,
+d09-carousel,2026-12-09,13:00,carousel,humor,Placement season group chat,INTERVIEW
+d09-reel,2026-12-09,19:30,reel,value,"₹10k above ₹12L doesn't cost ₹61,500 tax",SALARY
+d10-carousel,2026-12-10,13:00,carousel,value,5 HR round answers for freshers,INTERVIEW
+d10-reel,2026-12-10,19:30,reel,humor,Appraisal season be like,RESUME
+d11-carousel,2026-12-11,13:00,carousel,value,5 AI prompts every fresher should save,
+d11-reel,2026-12-11,19:30,reel,value,3 payslip deductions nobody explains,SALARY
+d12-carousel,2026-12-12,13:00,carousel,humor,Corporate dictionary for freshers,
+d12-reel,2026-12-12,19:30,reel,value,How to negotiate salary as a fresher,INTERVIEW
+d13-carousel,2026-12-13,13:00,carousel,value,"Your first payslip, decoded",SALARY
+d13-reel,2026-12-13,19:30,reel,humor,POV: you hit Reply All,
+d14-carousel,2026-12-14,13:00,carousel,value,Fresher money checklist: first 90 days,BUDGET
+d14-reel,2026-12-14,19:30,reel,humor,Salary day vs the 25th,BUDGET

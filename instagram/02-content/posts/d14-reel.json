@@ -1,0 +1,71 @@
+{
+  "id": "d14-reel",
+  "date": "2026-12-14",
+  "post_time_ist": "19:30",
+  "kind": "reel",
+  "theme": "humor",
+  "title": "Salary day vs the 25th",
+  "caption": "Salary day vs the 25th 📉\n\nWhere did it go? Nobody knows. The bank app knows. We don't open the bank app.\n\nComment the date your salary usually 'disappears' 👇\n\n💬 Want it to last till the 30th? Comment BUDGET for our free budget sheet.\n📤 Send this to your month-end lunch-sharing partner.",
+  "hashtags": [
+    "#officehumor",
+    "#corporatelife",
+    "#fresherlife",
+    "#relatable",
+    "#officememes",
+    "#firstjob",
+    "#firstsalaryclub"
+  ],
+  "alt_text": "Reel showing a bank balance going from ₹42,600 on salary day to ₹312 by the 25th, with funny spending items.",
+  "cta_keyword": "BUDGET",
+  "audio_mood": "funny",
+  "trial_reel": false,
+  "scenes": [
+    {
+      "layout": "hook",
+      "duration_s": 2.0,
+      "text": "Salary day vs the 25th 📉"
+    },
+    {
+      "layout": "counter",
+      "duration_s": 2.0,
+      "label": "Balance on the 1st",
+      "from": 0,
+      "to": 42600,
+      "prefix": "₹",
+      "suffix": ""
+    },
+    {
+      "layout": "lines",
+      "duration_s": 5.0,
+      "heading": "Where it went",
+      "items": [
+        "PG rent",
+        "'Just one' food order × 19",
+        "Gift for mummy (worth it ❤️)",
+        "Gym membership (went twice)",
+        "'Small' trip with batchmates"
+      ]
+    },
+    {
+      "layout": "counter",
+      "duration_s": 2.0,
+      "label": "Balance on the 25th",
+      "from": 42600,
+      "to": 312,
+      "prefix": "₹",
+      "suffix": ""
+    },
+    {
+      "layout": "pov",
+      "duration_s": 2.8,
+      "text": "You, explaining to yourself that cashback counts as income",
+      "emoji": "🧾"
+    },
+    {
+      "layout": "cta",
+      "duration_s": 2.5,
+      "text": "Comment BUDGET for the free budget sheet",
+      "keyword": "BUDGET"
+    }
+  ]
+}

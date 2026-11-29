@@ -1,0 +1,68 @@
+{
+  "id": "d11-reel",
+  "date": "2026-12-11",
+  "post_time_ist": "19:30",
+  "kind": "reel",
+  "theme": "value",
+  "title": "3 payslip deductions nobody explains",
+  "caption": "3 deductions on your payslip that nobody explains 🧾\n\n1️⃣ PF: 12% of basic. Your money, saved for later (with an employer contribution on top).\n2️⃣ Professional tax: a state tax. Around ₹200/month in states like Karnataka and Maharashtra, capped at ₹2,500 a year. Some states don't levy it at all.\n3️⃣ TDS: income tax your employer deducts monthly. Under the new regime it's ₹0 if your taxable income is up to ₹12L.\n\nExample on a 6 LPA CTC: gross ≈ ₹45,800 → in-hand ≈ ₹42,600.\n\n💬 Comment SALARY for our free calculator.\n📤 Send to the batchmate who called HR asking 'why is my salary less?'\n\nSources: epfindia.gov.in, incometax.gov.in, state PT rules. Approximate.",
+  "hashtags": [
+    "#firstsalary",
+    "#salaryindia",
+    "#ctc",
+    "#incometax",
+    "#freshers",
+    "#personalfinanceindia",
+    "#firstjob",
+    "#firstsalaryclub"
+  ],
+  "alt_text": "Reel explaining PF, professional tax and TDS on an Indian payslip with a 6 LPA example bar chart.",
+  "cta_keyword": "SALARY",
+  "audio_mood": "chill",
+  "trial_reel": false,
+  "scenes": [
+    {
+      "layout": "hook",
+      "duration_s": 2.0,
+      "text": "Why is my salary less? 🧾"
+    },
+    {
+      "layout": "lines",
+      "duration_s": 6.0,
+      "heading": "3 payslip deductions",
+      "items": [
+        "PF: 12% of basic (still your money)",
+        "Prof. tax: ~₹200/mo, varies by state",
+        "TDS: income tax, ₹0 up to ₹12L taxable"
+      ],
+      "source": "Source: state PT rules (e.g. Karnataka, Maharashtra ₹200/mo) · max ₹2,500/yr (Art. 276)"
+    },
+    {
+      "layout": "bars",
+      "duration_s": 4.0,
+      "heading": "6 LPA CTC, per month",
+      "labels": [
+        "Gross",
+        "PF",
+        "Prof. tax",
+        "TDS",
+        "In-hand"
+      ],
+      "values": [
+        45800,
+        3000,
+        200,
+        0,
+        42600
+      ],
+      "unit": "₹",
+      "source": "≈ Approx. Assumes basic = 50% of CTC, employer PF (12%) + gratuity (4.81%) inside CTC, new regime, PT ₹200/mo"
+    },
+    {
+      "layout": "cta",
+      "duration_s": 2.5,
+      "text": "Comment SALARY for the free calculator",
+      "keyword": "SALARY"
+    }
+  ]
+}

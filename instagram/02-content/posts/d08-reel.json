@@ -1,0 +1,83 @@
+{
+  "id": "d08-reel",
+  "date": "2026-12-08",
+  "post_time_ist": "19:30",
+  "kind": "reel",
+  "theme": "humor",
+  "title": "Hostel life vs PG life",
+  "caption": "Hostel life vs PG life 🏠\n\nWe upgraded from 'warden' to 'PG uncle'. Same curfew, now with rent.\n\nHostel gang or PG gang? Comment 🏫 or 🏠\n\n📤 Send this to your old hostel roommate. They owe you a charger.",
+  "hashtags": [
+    "#officehumor",
+    "#corporatelife",
+    "#fresherlife",
+    "#relatable",
+    "#officememes",
+    "#firstjob",
+    "#firstsalaryclub"
+  ],
+  "alt_text": "Reel comparing college hostel life with working PG life, ending with salary running out on the 20th.",
+  "cta_keyword": null,
+  "audio_mood": "chill",
+  "trial_reel": false,
+  "scenes": [
+    {
+      "layout": "hook",
+      "duration_s": 2.0,
+      "text": "Hostel life vs PG life 🏠"
+    },
+    {
+      "layout": "vs",
+      "duration_s": 2.6,
+      "left": {
+        "label": "Hostel",
+        "text": "Mess food: complain daily, eat thrice"
+      },
+      "right": {
+        "label": "PG",
+        "text": "Aunty's special: aloo in six formats"
+      }
+    },
+    {
+      "layout": "vs",
+      "duration_s": 2.6,
+      "left": {
+        "label": "Hostel",
+        "text": "Warden: 10 PM curfew"
+      },
+      "right": {
+        "label": "PG",
+        "text": "Uncle: 10 PM curfew + Wi-Fi off at 11"
+      }
+    },
+    {
+      "layout": "vs",
+      "duration_s": 2.6,
+      "left": {
+        "label": "Hostel",
+        "text": "4 roommates, 1 charger"
+      },
+      "right": {
+        "label": "PG",
+        "text": "2 roommates, 3 shift timings, 0 conversations"
+      }
+    },
+    {
+      "layout": "vs",
+      "duration_s": 3.0,
+      "left": {
+        "label": "Hostel",
+        "text": "Pocket money over by the 20th"
+      },
+      "right": {
+        "label": "PG",
+        "text": "Salary over by the 20th. Different source, same date."
+      }
+    },
+    {
+      "layout": "cta",
+      "duration_s": 2.2,
+      "text": "Send this to your hostel roommate 📤",
+      "keyword": null
+    }
+  ]
+}

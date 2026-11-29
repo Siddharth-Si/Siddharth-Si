@@ -1,0 +1,113 @@
+{
+  "id": "d07-carousel",
+  "date": "2026-12-07",
+  "post_time_ist": "13:00",
+  "kind": "carousel",
+  "theme": "value",
+  "title": "9 Excel shortcuts that make you look senior",
+  "caption": "9 Excel shortcuts that make you look senior in week 1 ⌨️\n\nYour manager won't remember your college project. They'll remember you cleaned that sheet in 2 minutes.\n\nOur top 3: Ctrl + T (instant table), Ctrl + E (Flash Fill) and F4 (lock a cell reference).\n\nWindows Excel shortcuts. Mac users: Ctrl is usually Cmd.\n\n📌 Save this and practise one shortcut a day.\n📤 Send it to the batchmate who still right-clicks → Copy.",
+  "hashtags": [
+    "#exceltips",
+    "#productivity",
+    "#officeskills",
+    "#freshers",
+    "#aitools",
+    "#firstjob",
+    "#firstsalaryclub"
+  ],
+  "alt_text": "Carousel listing nine useful Microsoft Excel keyboard shortcuts for freshers, in tables.",
+  "cta_keyword": null,
+  "audio_mood": "upbeat",
+  "trial_reel": false,
+  "slides": [
+    {
+      "layout": "cover",
+      "heading": "9 Excel shortcuts that make you look senior",
+      "sub": "Save this. Thank us at appraisal."
+    },
+    {
+      "layout": "table",
+      "heading": "Move & select fast",
+      "rows": [
+        [
+          "Shortcut",
+          "What it does"
+        ],
+        [
+          "Ctrl + Arrow",
+          "Jump to the edge of data"
+        ],
+        [
+          "Ctrl + Shift + Arrow",
+          "Select till the edge"
+        ],
+        [
+          "Ctrl + Shift + L",
+          "Turn filters on/off"
+        ]
+      ]
+    },
+    {
+      "layout": "table",
+      "heading": "Clean & format",
+      "rows": [
+        [
+          "Shortcut",
+          "What it does"
+        ],
+        [
+          "Ctrl + T",
+          "Convert range to a table"
+        ],
+        [
+          "Ctrl + 1",
+          "Open Format Cells"
+        ],
+        [
+          "Ctrl + E",
+          "Flash Fill (split/join text)"
+        ]
+      ]
+    },
+    {
+      "layout": "table",
+      "heading": "Formulas",
+      "rows": [
+        [
+          "Shortcut",
+          "What it does"
+        ],
+        [
+          "Alt + =",
+          "AutoSum"
+        ],
+        [
+          "F4",
+          "Lock reference ($A$1) / repeat"
+        ],
+        [
+          "Ctrl + ;",
+          "Insert today's date"
+        ]
+      ]
+    },
+    {
+      "layout": "tip",
+      "number": "🔥",
+      "heading": "Ctrl + E is magic",
+      "body": "Type 'Rahul' next to 'Rahul Sharma', press Ctrl + E, and Excel fills first names for the whole column."
+    },
+    {
+      "layout": "meme",
+      "top": "Me after learning 3 shortcuts:",
+      "bottom": "'Yeah I'm basically a data analyst now'",
+      "emoji": "😎"
+    },
+    {
+      "layout": "cta",
+      "heading": "Practise 1 a day",
+      "body": "Save this + send it to the batchmate who right-clicks → Copy 📤",
+      "keyword": null
+    }
+  ]
+}

@@ -1,0 +1,77 @@
+{
+  "id": "d11-carousel",
+  "date": "2026-12-11",
+  "post_time_ist": "13:00",
+  "kind": "carousel",
+  "theme": "value",
+  "title": "5 AI prompts every fresher should save",
+  "caption": "5 AI prompts every fresher should save 🤖\n\nUse any AI chatbot as an intern-for-your-intern: drafts, formulas, summaries. You still check the output.\n\nGolden rule: never paste confidential company data, client names or code into a public AI tool. Check your company's AI policy first.\n\n📌 Save this so you have the prompts ready at work.\n📤 Send it to the batchmate who spends 40 minutes writing a 3-line email.",
+  "hashtags": [
+    "#exceltips",
+    "#productivity",
+    "#officeskills",
+    "#freshers",
+    "#aitools",
+    "#firstjob",
+    "#firstsalaryclub"
+  ],
+  "alt_text": "Carousel with five copy-paste AI prompts for freshers: emails, Excel formulas, meeting notes, learning, and feedback.",
+  "cta_keyword": null,
+  "audio_mood": "upbeat",
+  "trial_reel": false,
+  "slides": [
+    {
+      "layout": "cover",
+      "heading": "5 AI prompts every fresher should save",
+      "sub": "Copy. Paste. Look smart."
+    },
+    {
+      "layout": "tip",
+      "number": "1",
+      "heading": "The polite email",
+      "body": "'Rewrite this email to my manager to sound professional and concise, keep it under 80 words: [draft]'"
+    },
+    {
+      "layout": "tip",
+      "number": "2",
+      "heading": "The Excel formula",
+      "body": "'Give me an Excel formula that [goal]. Data is in columns A–D, headers in row 1. Explain it simply.'"
+    },
+    {
+      "layout": "tip",
+      "number": "3",
+      "heading": "The meeting summary",
+      "body": "'Turn these rough notes into: decisions, action items with owners, open questions: [notes]'"
+    },
+    {
+      "layout": "tip",
+      "number": "4",
+      "heading": "The fast learner",
+      "body": "'Explain [concept] like I'm a fresher, then give me 3 questions to test myself.'"
+    },
+    {
+      "layout": "tip",
+      "number": "5",
+      "heading": "The pre-review check",
+      "body": "'Review this document like a strict senior. List the 5 biggest issues first: [text]'"
+    },
+    {
+      "layout": "vs",
+      "heading": "Use AI safely",
+      "left": {
+        "label": "❌ Don't",
+        "text": "Paste client data, passwords or company code"
+      },
+      "right": {
+        "label": "✅ Do",
+        "text": "Use placeholders and follow your company's AI policy"
+      }
+    },
+    {
+      "layout": "cta",
+      "heading": "Save this for Monday",
+      "body": "Save + send it to the batchmate who writes emails for 40 minutes 📤",
+      "keyword": null
+    }
+  ]
+}

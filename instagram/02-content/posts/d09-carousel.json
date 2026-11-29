@@ -1,0 +1,113 @@
+{
+  "id": "d09-carousel",
+  "date": "2026-12-09",
+  "post_time_ist": "13:00",
+  "kind": "carousel",
+  "theme": "humor",
+  "title": "Placement season group chat",
+  "caption": "Placement season group chat, every single year 📢\n\nCGPA cutoff anxiety, 'test was easy' toppers and the guy who solved one question and got shortlisted. Every batch has them.\n\nWhich phase is your batch in right now? 👇\n\n💬 Preparing for the real thing? Comment INTERVIEW and we'll DM our free question bank.\n📤 Send this to your placement group (at your own risk).\n(Fictional chat and names.)",
+  "hashtags": [
+    "#campusplacement",
+    "#placements",
+    "#collegelife",
+    "#engineeringlife",
+    "#fresherlife",
+    "#relatable",
+    "#firstsalaryclub"
+  ],
+  "alt_text": "Carousel of a fictional college placement WhatsApp group chat and the four phases of placement season.",
+  "cta_keyword": "INTERVIEW",
+  "audio_mood": "funny",
+  "trial_reel": false,
+  "slides": [
+    {
+      "layout": "cover",
+      "heading": "Placement season group chat",
+      "sub": "Every batch. Every year. 📢"
+    },
+    {
+      "layout": "chat",
+      "title": "Placements 2027 Batch 📢",
+      "messages": [
+        {
+          "from": "them",
+          "name": "Placement Cell",
+          "text": "New company! Apply by 11:59 PM. CGPA cutoff: 7.0"
+        },
+        {
+          "from": "them",
+          "name": "Kunal",
+          "text": "Is 6.98 rounded off? Asking for me"
+        },
+        {
+          "from": "me",
+          "name": "Me",
+          "text": "What's the role?"
+        },
+        {
+          "from": "them",
+          "name": "Placement Cell",
+          "text": "Role will be shared after shortlisting."
+        },
+        {
+          "from": "them",
+          "name": "Kunal",
+          "text": "Applied anyway 🙏"
+        }
+      ]
+    },
+    {
+      "layout": "chat",
+      "title": "Placements 2027 Batch 📢",
+      "messages": [
+        {
+          "from": "them",
+          "name": "Topper",
+          "text": "Test was easy na?"
+        },
+        {
+          "from": "them",
+          "name": "Kunal",
+          "text": "I solved 1 out of 3 😭"
+        },
+        {
+          "from": "them",
+          "name": "Placement Cell",
+          "text": "Shortlist out. Congratulations Kunal."
+        },
+        {
+          "from": "them",
+          "name": "Topper",
+          "text": "…"
+        },
+        {
+          "from": "me",
+          "name": "Me",
+          "text": "Bro 6.98 is the new 9 pointer"
+        }
+      ]
+    },
+    {
+      "layout": "list",
+      "heading": "The 4 phases of placement season",
+      "bullets": [
+        "Denial: 'Will prepare after mid-sems'",
+        "Panic: 400 DSA questions in 4 nights",
+        "Bargaining: 'Any company is fine'",
+        "Acceptance: LinkedIn post with 'Blessed 🙏'"
+      ]
+    },
+    {
+      "layout": "meme",
+      "top": "Seniors: 'Placements are all about luck'",
+      "bottom": "Also seniors: 'How many DSA questions have you done?'",
+      "emoji": "🤡"
+    },
+    {
+      "layout": "cta",
+      "heading": "Make luck easier",
+      "body": "Comment INTERVIEW for our free fresher question bank",
+      "keyword": "INTERVIEW"
+    }
+  ]
+}

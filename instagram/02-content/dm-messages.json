@@ -1,0 +1,22 @@
+{
+  "_note": "Private-reply (DM) text sent when a commenter uses a keyword. Replace {LINK} with the tracked URL. {NAME} is the commenter's first name or handle; fall back to 'there' if unknown. Keep the 'not advice' line for money resources.",
+  "SALARY": {
+    "resource": "Free CTC → in-hand calculator",
+    "message": "Hey {NAME}! 👋 Here's your free CTC → in-hand calculator: {LINK}\n\nPut in your CTC and basic %, pick a state for professional tax, and it shows PF, tax (new vs old regime, Tax Year 2026-27) and your approx monthly in-hand.\n\nResults are estimates, not tax advice. Your offer letter's breakup is the final word.\n\nIf it helped, send it to a batchmate with an offer in hand 📤"
+  },
+  "RESUME": {
+    "resource": "Fresher resume pack",
+    "message": "Hey {NAME}! 📄 Here's the First Salary Club resume pack: {LINK}\n\nInside: a 1-page ATS-friendly template, 40 ready resume lines (action verb + task + tool + result) and a checklist before you hit 'Apply'.\n\nTip: use your real numbers only. Interviewers will ask about every line.\n\nAll the best for the shortlist! 🍀"
+  },
+  "INTERVIEW": {
+    "resource": "Fresher interview question bank",
+    "message": "Hey {NAME}! 🎯 Here's your free interview question bank: {LINK}\n\nIt covers HR round, 'tell me about yourself', salary-expectation scripts and common technical/aptitude topics, with sample answers you can adapt.\n\nPractise the answers out loud, not just in your head. You've got this 💪"
+  },
+  "BUDGET": {
+    "resource": "First-salary budget sheet",
+    "message": "Hey {NAME}! 💸 Here's your free first-salary budget sheet: {LINK}\n\nMake a copy, enter your in-hand salary, and it splits it into rent, food, savings, emergency fund and fun. The 90-day money checklist is inside too.\n\nThe split is a sample, not financial advice. Tweak it for your city and family needs.\n\nSave a copy before salary day 😉"
+  },
+  "_fallback": {
+    "message": "Hey {NAME}! 👋 Thanks for reaching out to First Salary Club. Comment SALARY, RESUME, INTERVIEW or BUDGET on any post and we'll send the matching free resource right here."
+  }
+}

@@ -1,0 +1,72 @@
+{
+  "id": "d08-carousel",
+  "date": "2026-12-08",
+  "post_time_ist": "13:00",
+  "kind": "carousel",
+  "theme": "value",
+  "title": "6 lines to read before signing the offer letter",
+  "caption": "Read these 6 lines before you sign the offer letter ✍️\n\nExcitement makes freshers sign in 5 minutes. Read it in 15.\n\n1. Fixed vs variable pay\n2. Joining bonus clawback\n3. Service agreement / bond\n4. Notice period\n5. Probation terms\n6. Location & relocation\n\nIf something is unclear, ask HR by email. Polite questions never cancel a genuine offer.\n\n💬 Comment SALARY to get our free calculator and check your real in-hand.\n📤 Send this to the batchmate who just got an offer 🎉",
+  "hashtags": [
+    "#freshers",
+    "#placements",
+    "#interviewtips",
+    "#resumetips",
+    "#firstjob",
+    "#campusplacement",
+    "#careertips",
+    "#firstsalaryclub"
+  ],
+  "alt_text": "Carousel of six clauses freshers should check in an offer letter: variable pay, clawback, bond, notice, probation, location.",
+  "cta_keyword": "SALARY",
+  "audio_mood": "suspense",
+  "trial_reel": false,
+  "slides": [
+    {
+      "layout": "cover",
+      "heading": "Read these 6 lines before you sign",
+      "sub": "Your offer letter, decoded"
+    },
+    {
+      "layout": "tip",
+      "number": "1",
+      "heading": "Fixed vs variable",
+      "body": "Only the fixed part is guaranteed. Ask how variable pay was actually paid out last year."
+    },
+    {
+      "layout": "tip",
+      "number": "2",
+      "heading": "Joining bonus clawback",
+      "body": "Many offers make you repay the bonus if you leave within a set period. Check the months."
+    },
+    {
+      "layout": "tip",
+      "number": "3",
+      "heading": "Service agreement / bond",
+      "body": "Look for a minimum stay period and the amount you'd owe if you leave early."
+    },
+    {
+      "layout": "tip",
+      "number": "4",
+      "heading": "Notice period",
+      "body": "30, 60 or 90 days changes how fast you can switch. Also check if buyout is allowed."
+    },
+    {
+      "layout": "tip",
+      "number": "5",
+      "heading": "Probation",
+      "body": "Notice period and leave rules are often different during probation. Read both."
+    },
+    {
+      "layout": "tip",
+      "number": "6",
+      "heading": "Location & relocation",
+      "body": "'Any location in India' means any. Ask about relocation support in writing."
+    },
+    {
+      "layout": "cta",
+      "heading": "Check your real in-hand",
+      "body": "Comment SALARY for our free CTC calculator",
+      "keyword": "SALARY"
+    }
+  ]
+}

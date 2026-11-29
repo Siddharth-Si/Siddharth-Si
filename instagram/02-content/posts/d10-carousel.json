@@ -1,0 +1,96 @@
+{
+  "id": "d10-carousel",
+  "date": "2026-12-10",
+  "post_time_ist": "13:00",
+  "kind": "carousel",
+  "theme": "value",
+  "title": "5 HR round answers for freshers",
+  "caption": "5 HR round questions and how to answer them as a fresher 🎯\n\nThe HR round isn't a formality. It checks fit, honesty and whether you'll actually join.\n\nQuick rules:\n• Be specific, not perfect\n• Never badmouth a college, professor or past internship\n• On salary, ask for the range before you give a number\n\n💬 Comment INTERVIEW for our free question bank with 50+ sample answers.\n📌 Save this the night before your interview.",
+  "hashtags": [
+    "#freshers",
+    "#placements",
+    "#interviewtips",
+    "#resumetips",
+    "#firstjob",
+    "#campusplacement",
+    "#careertips",
+    "#firstsalaryclub"
+  ],
+  "alt_text": "Carousel showing weak and better answers to five common HR interview questions for freshers.",
+  "cta_keyword": "INTERVIEW",
+  "audio_mood": "upbeat",
+  "trial_reel": false,
+  "slides": [
+    {
+      "layout": "cover",
+      "heading": "5 HR round answers for freshers",
+      "sub": "Weak vs better ↓"
+    },
+    {
+      "layout": "vs",
+      "heading": "'What's your weakness?'",
+      "left": {
+        "label": "❌ Weak",
+        "text": "I'm a perfectionist"
+      },
+      "right": {
+        "label": "✅ Better",
+        "text": "A real weakness + what you're doing to fix it (e.g. public speaking → joined a club)"
+      }
+    },
+    {
+      "layout": "vs",
+      "heading": "'Why should we hire you?'",
+      "left": {
+        "label": "❌ Weak",
+        "text": "I'm hardworking and a quick learner"
+      },
+      "right": {
+        "label": "✅ Better",
+        "text": "Match 2 job requirements to 2 things you've actually done"
+      }
+    },
+    {
+      "layout": "vs",
+      "heading": "'Salary expectations?'",
+      "left": {
+        "label": "❌ Weak",
+        "text": "Anything is fine"
+      },
+      "right": {
+        "label": "✅ Better",
+        "text": "'Could you share the budgeted range? I'm flexible within market standards.'"
+      }
+    },
+    {
+      "layout": "vs",
+      "heading": "'Will you relocate?'",
+      "left": {
+        "label": "❌ Weak",
+        "text": "Yes yes, anywhere! (you won't)"
+      },
+      "right": {
+        "label": "✅ Better",
+        "text": "An honest answer + any genuine constraint, stated early"
+      }
+    },
+    {
+      "layout": "vs",
+      "heading": "'Any questions for us?'",
+      "left": {
+        "label": "❌ Weak",
+        "text": "No, everything is clear"
+      },
+      "right": {
+        "label": "✅ Better",
+        "text": "'What does success look like in the first 90 days?'"
+      }
+    },
+    {
+      "layout": "cta",
+      "heading": "Want 50+ more?",
+      "body": "Comment INTERVIEW for our free question bank",
+      "keyword": "INTERVIEW"
+    }
+  ]
+}
