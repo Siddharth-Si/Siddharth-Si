@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { config as c } from "../src/config.js";
+import { config as c, research } from "../src/config.js";
 import { buy, sell, roundTripCost } from "../src/costs.js";
 import { AGENTS, checks, positionSize } from "../src/agents.js";
 import { Book } from "../src/book.js";
@@ -127,4 +127,13 @@ test("a simulated day keeps the books balanced and survives a restart", async ()
 test("the starting balance can take several losses and still trade", () => {
   const afterThreeStops = c.startingCash - 3 * 1.5;
   assert.ok(positionSize(afterThreeStops, token, c) >= c.minPositionUsd);
+});
+
+test("the fast test changes only balance, sizing and limits", () => {
+  assert.deepEqual(Object.keys(research).sort(), ["dailyLossLimit", "maxOpen", "positionPct", "startingCash"]);
+  const book = new Book({ ...c, ...research });
+  const ctx = { token, book, equity: 1, size: 50, now: 0 };
+  book.cash = 100;
+  book.dayStart = 1000;
+  assert.equal(checks.risk(ctx, { ...c, ...research }).ok, true);
 });

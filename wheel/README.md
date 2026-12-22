@@ -11,12 +11,14 @@ Needs Node 22 or newer. There is nothing to install.
 ```
 cd wheel
 npm start          # real prices, pretend money: http://127.0.0.1:4173
+npm run research   # fast test: real prices, pretend ₹1,00,000, no daily stop
 npm run sim        # made-up market, for trying the dashboard offline
 npm test
 ```
 
 Stop with Ctrl-C. A live run continues from where it stopped. To start again from ₹1000,
-delete `data/live/`. Every decision is kept in `data/live/decisions.jsonl`.
+delete `data/live/`. Every decision is kept in `data/live/decisions.jsonl`. The fast test keeps
+its own state in `data/research/`.
 Behind an HTTPS proxy, set `NODE_USE_ENV_PROXY=1`.
 
 ## How it decides

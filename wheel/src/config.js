@@ -56,3 +56,15 @@ export const config = {
   fillDelayMs: 5_000,
   maxEntryDrift: 0.1,
 };
+
+/**
+ * Fast test: the same agents, prices and costs, with a larger pretend balance and no daily
+ * stop, so enough trades to judge the strategy arrive in days. The fixed network fee is a
+ * smaller share of these larger trades, so results flatter a ₹1000 account a little.
+ */
+export const research = {
+  startingCash: 100_000 / 91,
+  positionPct: 0.05,
+  maxOpen: 10,
+  dailyLossLimit: 1,
+};

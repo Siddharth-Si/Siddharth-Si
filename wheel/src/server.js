@@ -1,7 +1,7 @@
 import { createServer } from "node:http";
 import { appendFileSync, mkdirSync, readFileSync, renameSync, writeFileSync, existsSync } from "node:fs";
 import { parseArgs } from "node:util";
-import { config } from "./config.js";
+import { config, research } from "./config.js";
 import { Engine } from "./engine.js";
 import { LiveMarket } from "./market-live.js";
 import { SimMarket, seeded } from "./market-sim.js";
@@ -9,6 +9,7 @@ import { SimMarket, seeded } from "./market-sim.js";
 const { values: args } = parseArgs({
   options: {
     sim: { type: "boolean", default: false },
+    research: { type: "boolean", default: false },
     port: { type: "string", default: "4173" },
     host: { type: "string", default: "127.0.0.1" },
     minutes: { type: "string" },
@@ -16,7 +17,8 @@ const { values: args } = parseArgs({
   },
 });
 
-const mode = args.sim ? "sim" : "live";
+const mode = args.sim ? "sim" : args.research ? "research" : "live";
+if (args.research) Object.assign(config, research);
 const dir = new URL(`../data/${mode}/`, import.meta.url);
 mkdirSync(dir, { recursive: true });
 const stateFile = new URL("state.json", dir);
@@ -73,7 +75,7 @@ createServer((req, res) => {
     res.writeHead(404).end();
   }
 }).listen(Number(args.port), args.host, () => {
-  console.log(`${mode === "sim" ? "Simulated market" : "Live market, paper money"}: http://${args.host}:${args.port}`);
+  console.log(`${{ sim: "Simulated market", research: "Live market, paper money, fast test", live: "Live market, paper money" }[mode]}: http://${args.host}:${args.port}`);
 });
 
 function finish() {

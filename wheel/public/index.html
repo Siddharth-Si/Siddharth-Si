@@ -211,9 +211,11 @@ const VERB = { block: "✕ Blocked", enter: "✓ Bought", exit: "Sold", cancel: 
 function render(s) {
   rate = s.inrPerUsd;
   const names = Object.fromEntries(s.agents.map((a) => [a.id, a.name]));
-  $("banner").textContent = s.mode === "sim"
-    ? "Simulated market. These tokens and prices are made up, so the results mean nothing about real trading."
-    : "Real market prices, pretend money. No wallet is connected and nothing is bought.";
+  $("banner").textContent = {
+    sim: "Simulated market. These tokens and prices are made up, so the results mean nothing about real trading.",
+    research: "Fast test: real market prices and a large pretend balance with no daily loss stop, to collect trades quickly. Nothing is bought.",
+    live: "Real market prices, pretend money. No wallet is connected and nothing is bought.",
+  }[s.mode];
   $("status").textContent = `${s.scanned.toLocaleString()} tokens scanned, ${s.blocked.toLocaleString()} blocked, updated ${time(s.now)}` + (s.error ? `. Data problem: ${s.error}` : "");
   card($("agentsCard"), s.books.agents.stats, s.startingCash);
   card($("twinCard"), s.books.twin.stats, s.startingCash);

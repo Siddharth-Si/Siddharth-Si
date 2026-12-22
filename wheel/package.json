@@ -6,6 +6,7 @@
   "description": "Twelve rule-based agents paper-trading new Solana tokens, scored against a coin-flip twin",
   "scripts": {
     "start": "node src/server.js",
+    "research": "node src/server.js --research",
     "sim": "node src/server.js --sim",
     "test": "node --test"
   },
