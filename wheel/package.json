@@ -1,0 +1,13 @@
+{
+  "name": "wheel",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Twelve rule-based agents paper-trading new Solana tokens, scored against a coin-flip twin",
+  "scripts": {
+    "start": "node src/server.js",
+    "sim": "node src/server.js --sim",
+    "test": "node --test"
+  },
+  "engines": { "node": ">=22" }
+}

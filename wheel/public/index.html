@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wheel: paper trading</title>
+<style>
+  :root {
+    color-scheme: light;
+    --page: #f4f5f7; --surface: #ffffff; --line: #e2e4e8; --ink: #191919; --muted: #5f6368;
+    --agents: #257de0; --twin: #f47230; --good: #0aac23; --bad: #dc3c3d; --wait: #9aa0a6;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      color-scheme: dark;
+      --page: #101112; --surface: #191919; --line: #303234; --ink: #efefef; --muted: #a3a6aa;
+      --agents: #338ced; --twin: #e76624; --wait: #767b81;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--page); color: var(--ink); font: 15px/1.45 system-ui, sans-serif; }
+  main { max-width: 1120px; margin: 0 auto; padding: 20px 16px 48px; display: grid; gap: 16px; }
+  h1 { font-size: 20px; margin: 0; }
+  h2 { font-size: 15px; margin: 0 0 12px; }
+  p { margin: 0; }
+  .muted { color: var(--muted); }
+  header { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: baseline; justify-content: space-between; }
+  .banner { padding: 10px 14px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
+  section { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 16px; min-width: 0; }
+  .two { display: grid; gap: 16px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .big { font-size: 34px; font-weight: 650; line-height: 1.15; }
+  .key { display: inline-block; width: 14px; height: 3px; border-radius: 2px; vertical-align: middle; margin-right: 6px; }
+  dl { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; margin: 12px 0 0; }
+  dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; }
+  dt { color: var(--muted); }
+  #wheel { display: block; width: 100%; max-width: 380px; margin: 0 auto; }
+  #rotor { transition: transform 1.6s cubic-bezier(.2,.8,.2,1); transform-origin: 0 0; }
+  #wheel text { font-size: 10px; font-weight: 600; fill: var(--ink); text-anchor: middle; dominant-baseline: middle; }
+  .list { display: grid; gap: 0; margin: 0; padding: 0; list-style: none; }
+  .list li { padding: 8px 0; border-top: 1px solid var(--line); overflow-wrap: anywhere; }
+  .list li:first-child { border-top: 0; }
+  .scroll { max-height: 420px; overflow: auto; }
+  .row { display: flex; justify-content: space-between; gap: 12px; }
+  .row > :last-child { flex: none; font-variant-numeric: tabular-nums; }
+  .chart { position: relative; }
+  .chart svg { display: block; width: 100%; height: 240px; }
+  .chart text { font-size: 11px; fill: var(--muted); }
+  #tip { position: absolute; top: 0; pointer-events: none; background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 6px 10px; font-size: 13px; white-space: nowrap; }
+  .legend { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-bottom: 8px; color: var(--muted); font-size: 13px; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  .wide { overflow-x: auto; }
+  th { text-align: left; color: var(--muted); font-weight: 500; }
+  th, td { padding: 6px 12px 6px 0; border-top: 1px solid var(--line); white-space: nowrap; }
+  .n { text-align: right; font-variant-numeric: tabular-nums; }
+  @media (max-width: 760px) { .two { grid-template-columns: minmax(0, 1fr); } }
+  @media (prefers-reduced-motion: reduce) { #rotor { transition: none; } }
+</style>
+</head>
+<body>
+<main>
+  <header><h1>Wheel</h1><p class="muted" id="status">Connecting…</p></header>
+  <p class="banner" id="banner"></p>
+
+  <div class="two">
+    <section><h2><span class="key" style="background:var(--agents)"></span>12 agents</h2><div id="agentsCard"></div></section>
+    <section><h2><span class="key" style="background:var(--twin)"></span>Coin flip</h2><div id="twinCard"></div></section>
+  </div>
+  <p class="muted">The coin flip buys a random token each time the agents buy one, with the same costs and exit rules. If the agents can't beat it over hundreds of trades, their picks are worth nothing.</p>
+
+  <section>
+    <h2>Balance over time</h2>
+    <div class="legend"><span><span class="key" style="background:var(--agents)"></span>12 agents</span><span><span class="key" style="background:var(--twin)"></span>Coin flip</span></div>
+    <div class="chart"><svg id="chart" role="img" aria-label="Balance over time for the agents and the coin flip"></svg><div id="tip" hidden></div></div>
+  </section>
+
+  <div class="two">
+    <section>
+      <h2 id="spinTitle">Current spin</h2>
+      <svg id="wheel" viewBox="-170 -178 340 348" role="img" aria-label="Finalist tokens in this spin"><g id="rotor"></g><path d="M-9 -177 L9 -177 L0 -158 Z" fill="var(--ink)"/></svg>
+      <ul class="list" id="slots"></ul>
+    </section>
+    <section><h2>What the agents decided</h2><ul class="list scroll" id="log" style="max-height:760px"></ul></section>
+  </div>
+
+  <section><h2>Open trades</h2><div class="wide" id="positions"></div></section>
+  <section><h2>Finished trades</h2><div class="wide scroll" id="trades"></div></section>
+  <section><h2>The 12 agents</h2><div class="wide" id="agents"></div></section>
+</main>
+<script>
+// Token names are chosen by strangers, so everything is written with textContent, never innerHTML.
+const $ = (id) => document.getElementById(id);
+const el = (tag, props = {}, ...kids) => {
+  const n = Object.assign(document.createElement(tag), props);
+  n.append(...kids.filter((k) => k != null));
+  return n;
+};
+const svg = (tag, attrs, text) => {
+  const n = document.createElementNS("http://www.w3.org/2000/svg", tag);
+  for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v);
+  if (text != null) n.textContent = text;
+  return n;
+};
+let rate = 91;
+const rs = (usd) => (usd < 0 ? "−" : "") + "₹" + Math.abs(usd * rate).toLocaleString("en-IN", { maximumFractionDigits: 0 });
+const signed = (usd) => (usd > 0 ? "+" : "") + rs(usd);
+const pct = (x) => (x > 0 ? "+" : x < 0 ? "−" : "") + Math.abs(x * 100).toFixed(1) + "%";
+const time = (t) => new Date(t).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+const MARK = { bought: ["✓ Bought", "--good"], blocked: ["✕ Blocked", "--bad"], waiting: ["… Waiting", "--wait"] };
+
+function card(target, s, start) {
+  const facts = [
+    ["Profit or loss", `${signed(s.pnl)} (${pct(s.pnl / start)})`],
+    ["Finished trades", s.trades],
+    ["Won", s.trades ? `${s.wins} of ${s.trades}` : "–"],
+    ["Worst fall from a high", (s.drawdown * 100).toFixed(1) + "%"],
+    ["Result without the best trade", s.trades ? signed(s.closedPnlWithoutBest) : "–"],
+  ];
+  target.replaceChildren(
+    el("div", { className: "big", textContent: rs(s.equity) }),
+    el("p", { className: "muted", textContent: `Started with ${rs(start)}` }),
+    el("dl", {}, ...facts.flatMap(([k, v]) => [el("dt", { textContent: k }), el("dd", { textContent: v })])),
+  );
+}
+
+function table(target, heads, rows, empty) {
+  if (!rows.length) return target.replaceChildren(el("p", { className: "muted", textContent: empty }));
+  const cell = (tag) => (v, i) => el(tag, { textContent: v, className: heads[i][1] ? "n" : "" });
+  target.replaceChildren(el("table", {},
+    el("thead", {}, el("tr", {}, ...heads.map((h, i) => cell("th")(h[0], i)))),
+    el("tbody", {}, ...rows.map((r) => el("tr", {}, ...r.map(cell("td")))))));
+}
+
+let shownSpin = null;
+let angle = 0;
+function wheel(w, names) {
+  if (!w || w.spin === shownSpin) return;
+  shownSpin = w.spin;
+  $("spinTitle").textContent = `Spin ${w.spin.toLocaleString()}: ${w.slots.length} finalist${w.slots.length === 1 ? "" : "s"}`;
+  const n = w.slots.length;
+  const g = $("rotor");
+  g.replaceChildren();
+  if (!n) g.append(svg("circle", { r: 150, fill: "none", stroke: "var(--line)", "stroke-width": 2 }));
+  const at = (deg, r) => [Math.sin((deg * Math.PI) / 180) * r, -Math.cos((deg * Math.PI) / 180) * r];
+  const step = 360 / Math.max(1, n);
+  w.slots.forEach((s, i) => {
+    const color = `var(${MARK[s.status][1]})`;
+    // A ring segment per finalist; a lone finalist needs a hair under 360° to draw.
+    const [a, b] = [i * step - step / 2 + 0.8, i * step + step / 2 - 0.8];
+    const big = b - a > 180 ? 1 : 0;
+    const d = `M${at(a, 155)} A155 155 0 ${big} 1 ${at(b, 155)} L${at(b, 60)} A60 60 0 ${big} 0 ${at(a, 60)} Z`;
+    g.append(svg("path", { d, fill: color, "fill-opacity": 0.16 }));
+    g.append(svg("path", { d: `M${at(a, 152)} A152 152 0 ${big} 1 ${at(b, 152)}`, fill: "none", stroke: color, "stroke-width": 6 }));
+    const [x, y] = at(i * step, 108);
+    const label = svg("g", { transform: `translate(${x} ${y}) rotate(${i * step})` });
+    label.append(svg("text", { y: -7 }, [...s.symbol].slice(0, 9).join("")), svg("text", { y: 7 }, MARK[s.status][0]));
+    g.append(label);
+  });
+  // Land on the token bought, else the finalist that got furthest.
+  const target = w.picked ?? w.slots.reduce((m, s, i) => (s.passed > w.slots[m].passed ? i : m), 0);
+  angle += 360 + ((((-target * step - angle) % 360) + 360) % 360);
+  g.style.transform = `rotate(${angle}deg)`;
+  $("slots").replaceChildren(...(n ? w.slots.map((s) => el("li", {},
+    el("div", { className: "row" }, el("strong", { textContent: s.symbol }), el("span", { textContent: MARK[s.status][0] })),
+    el("p", { className: "muted", textContent: s.status === "waiting" ? "Next in line for deeper checks" : `${names[s.agent]}: ${s.reason}` }),
+  )) : [el("li", { className: "muted", textContent: "No token passed the first four checks this time." })]));
+}
+
+let series = [];
+function chart(books, start, now) {
+  series = [["12 agents", "--agents", books.agents], ["Coin flip", "--twin", books.twin]]
+    .map(([name, color, b]) => ({ name, color, pts: [...b.curve, [now, b.stats.equity]] }));
+  const box = $("chart");
+  const W = box.clientWidth, H = 240, L = 56, R = 12, T = 10, B = 24;
+  const all = series.flatMap((s) => s.pts);
+  const x0 = Math.min(...all.map((p) => p[0])), x1 = Math.max(...all.map((p) => p[0]), x0 + 60_000);
+  let lo = Math.min(start, ...all.map((p) => p[1])) * rate, hi = Math.max(start, ...all.map((p) => p[1])) * rate;
+  const pad = Math.max((hi - lo) * 0.1, 20); lo = Math.max(0, lo - pad); hi += pad;
+  const raw = (hi - lo) / 4, mag = 10 ** Math.floor(Math.log10(raw));
+  const step = [1, 2, 5, 10].map((k) => k * mag).find((k) => k >= raw);
+  const x = (t) => L + ((t - x0) / (x1 - x0)) * (W - L - R), y = (v) => T + (1 - (v - lo) / (hi - lo)) * (H - T - B);
+  box.setAttribute("viewBox", `0 0 ${W} ${H}`);
+  box.replaceChildren();
+  for (let v = Math.ceil(lo / step) * step; v <= hi; v += step) {
+    box.append(svg("line", { x1: L, x2: W - R, y1: y(v), y2: y(v), stroke: "var(--line)" }));
+    box.append(svg("text", { x: L - 8, y: y(v) + 4, "text-anchor": "end" }, "₹" + Math.round(v).toLocaleString("en-IN")));
+  }
+  box.append(svg("text", { x: L, y: H - 6 }, time(x0)), svg("text", { x: W - R, y: H - 6, "text-anchor": "end" }, time(x1)));
+  for (const s of series) {
+    box.append(svg("polyline", { points: s.pts.map((p) => `${x(p[0])},${y(p[1] * rate)}`).join(" "), fill: "none", stroke: `var(${s.color})`, "stroke-width": 2, "stroke-linejoin": "round", "stroke-linecap": "round" }));
+    const e = s.pts.at(-1);
+    box.append(svg("circle", { cx: x(e[0]), cy: y(e[1] * rate), r: 4, fill: `var(${s.color})`, stroke: "var(--surface)", "stroke-width": 2 }));
+  }
+  const cross = svg("line", { y1: T, y2: H - B, stroke: "var(--muted)", visibility: "hidden" });
+  box.append(cross);
+  box.onpointermove = (ev) => {
+    const px = ev.clientX - box.getBoundingClientRect().left;
+    const t = Math.min(x1, Math.max(x0, x0 + ((px - L) / (W - L - R)) * (x1 - x0)));
+    cross.setAttribute("x1", x(t)); cross.setAttribute("x2", x(t)); cross.setAttribute("visibility", "visible");
+    const near = (pts) => pts.reduce((a, p) => (Math.abs(p[0] - t) < Math.abs(a[0] - t) ? p : a));
+    $("tip").replaceChildren(el("div", { className: "muted", textContent: time(t) }), ...series.map((s) => {
+      const key = el("span", { className: "key" }); key.style.background = `var(${s.color})`;
+      return el("div", {}, key, `${s.name} ${rs(near(s.pts)[1])}`);
+    }));
+    $("tip").hidden = false;
+    $("tip").style.left = Math.max(0, Math.min(W - $("tip").offsetWidth, x(t) + (x(t) > W / 2 ? -$("tip").offsetWidth - 10 : 10))) + "px";
+  };
+  box.onpointerleave = () => { cross.setAttribute("visibility", "hidden"); $("tip").hidden = true; };
+}
+
+const VERB = { block: "✕ Blocked", enter: "✓ Bought", exit: "Sold", cancel: "Cancelled" };
+function render(s) {
+  rate = s.inrPerUsd;
+  const names = Object.fromEntries(s.agents.map((a) => [a.id, a.name]));
+  $("banner").textContent = s.mode === "sim"
+    ? "Simulated market. These tokens and prices are made up, so the results mean nothing about real trading."
+    : "Real market prices, pretend money. No wallet is connected and nothing is bought.";
+  $("status").textContent = `${s.scanned.toLocaleString()} tokens scanned, ${s.blocked.toLocaleString()} blocked, updated ${time(s.now)}` + (s.error ? `. Data problem: ${s.error}` : "");
+  card($("agentsCard"), s.books.agents.stats, s.startingCash);
+  card($("twinCard"), s.books.twin.stats, s.startingCash);
+  if ($("tip").hidden) chart(s.books, s.startingCash, s.now);
+  wheel(s.wheel, names);
+  $("log").replaceChildren(...s.decisions.filter((d) => d.book === "agents").map((d) => el("li", {},
+    el("div", { className: "row" }, el("strong", { textContent: `${VERB[d.type]} ${d.symbol}` }), el("span", { className: "muted", textContent: time(d.t) })),
+    el("p", { className: "muted", textContent: (d.agent ? names[d.agent] + ": " : "") + (d.type === "enter" ? "Passed all 12 checks" : d.reason) + (d.pnl != null ? `, ${signed(d.pnl)}` : "") }),
+    d.why && el("details", {}, el("summary", { textContent: "Why" }), ...d.why.map((v) => el("p", { className: "muted", textContent: `${names[v.agent]}: ${v.reason}` }))),
+  )));
+  const who = [["12 agents", s.books.agents], ["Coin flip", s.books.twin]];
+  table($("positions"), [["Trader"], ["Token"], ["Paid", 1], ["Worth now", 1], ["Price change", 1], ["Opened", 1]],
+    who.flatMap(([n, b]) => b.positions.map((p) => [n, p.symbol, rs(p.cost), rs(p.value), pct(p.change), time(p.openedAt)])), "Nothing open right now.");
+  table($("trades"), [["Trader"], ["Token"], ["Why it sold"], ["Paid", 1], ["Got back", 1], ["Result", 1], ["Sold", 1]],
+    who.flatMap(([n, b]) => b.trades.map((t) => ({ n, ...t }))).sort((a, b) => b.closedAt - a.closedAt)
+      .map((t) => [t.n, t.symbol, t.reason, rs(t.cost), rs(t.proceeds), signed(t.pnl), time(t.closedAt)]), "No finished trades yet.");
+  table($("agents"), [["Agent"], ["Job"], ["Passed", 1], ["Blocked", 1]],
+    s.agents.map((a) => [a.name, a.job, a.pass.toLocaleString(), a.block.toLocaleString()]), "");
+}
+
+let openWhy = false;
+async function poll() {
+  try {
+    const res = await fetch("/api/state");
+    // Don't redraw the log while someone is reading an explanation.
+    openWhy = document.querySelector("#log details[open]") !== null;
+    if (!openWhy) render(await res.json());
+  } catch {
+    $("status").textContent = "Lost contact with the bot. Is it still running?";
+  }
+  setTimeout(poll, 2000);
+}
+poll();
+</script>
+</body>
+</html>
