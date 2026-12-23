@@ -6,24 +6,27 @@ export const config = {
   inrPerUsd: 91,
 
   // How often positions are priced, and how often new tokens are scanned.
-  tickMs: 10_000,
+  tickMs: 3_000,
   scanMs: 30_000,
 
   // Discovery
-  minAgeMs: 5 * MIN,
+  // The first fast test lost three trades to pulled pools, all within 11 minutes of launch.
+  minAgeMs: 30 * MIN,
   maxAgeMs: 6 * 60 * MIN,
   minTxns5m: 20,
   maxWatched: 240,
   wheelSlots: 9,
 
   // Agent limits
-  minLiquidityUsd: 15_000,
+  // Pools still at their launch size did worst in the first fast test.
+  minLiquidityUsd: 25_000,
   maxRoundTripCost: 0.08,
   maxVolumeToLiquidity5m: 5,
   minWalletsPerTrade: 0.25,
   maxRoundTripWalletShare: 0.6,
   maxTopWalletShare: 0.35,
-  maxChange1h: 300,
+  // Half the first test's buys had already doubled within the hour, and most were stopped out.
+  maxChange1h: 100,
   maxChange5m: 60,
   maxTopTenPct: 30,
   maxSingleHolderPct: 10,

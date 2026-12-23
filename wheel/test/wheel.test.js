@@ -9,6 +9,7 @@ import { SimMarket, seeded } from "../src/market-sim.js";
 import { parsePair, parseSafety } from "../src/market-live.js";
 
 const quote = { priceUsd: 0.001, liquidityUsd: 50_000 };
+const MIN = 60_000;
 const token = {
   address: "A", pool: "P", symbol: "TOK", ...quote, createdAt: 0, volume5m: 9000, change5m: 8, change1h: 20,
   txns5m: { buys: 60, sells: 40 },
@@ -108,7 +109,7 @@ test("a simulated day keeps the books balanced and survives a restart", async ()
   let engine = new Engine({ market, config: roomy, random: seeded(2) });
   const start = Date.UTC(2026, 0, 1);
   for (let i = 0; i < 8640; i++) {
-    const now = start + i * c.tickMs;
+    const now = start + i * 10_000;
     await engine.tick(now);
     if (i % 3 === 0) await engine.scan(now);
     if (i === 4000) engine = new Engine({ market, config: roomy, random: seeded(9), saved: JSON.parse(JSON.stringify(engine)) });
@@ -136,4 +137,12 @@ test("the fast test changes only balance, sizing and limits", () => {
   book.cash = 100;
   book.dayStart = 1000;
   assert.equal(checks.risk(ctx, { ...c, ...research }).ok, true);
+});
+
+test("tokens too new, too small or already doubled are blocked", () => {
+  const now = 600 * MIN;
+  assert.equal(checks.launch({ token: { ...token, createdAt: now - 60 * MIN }, now }, c).ok, true);
+  assert.match(checks.launch({ token: { ...token, createdAt: now - 11 * MIN }, now }, c).reason, /Only 11 min old/);
+  assert.equal(checks.liquidity({ token: { ...token, liquidityUsd: 16_000 }, size: 50 }, c).ok, false);
+  assert.equal(checks.late({ token: { ...token, change1h: 140 } }, c).ok, false);
 });
